@@ -1,0 +1,100 @@
+[
+  {
+    "capability": "code",
+    "source": "React/Vite source",
+    "outcome": "migrate",
+    "status": "in_progress",
+    "next_action": "Adapt museum pages to the existing TanStack router"
+  },
+  {
+    "capability": "schema",
+    "source": "No database call sites detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "records",
+    "source": "Bundled static exhibition catalog",
+    "outcome": "migrate",
+    "status": "in_progress",
+    "next_action": "Sanitize and preserve catalog"
+  },
+  {
+    "capability": "auth identities",
+    "source": "No source authentication",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "authorization",
+    "source": "Public museum browsing",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Verify public routes"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "50 bundled exhibition photos and 2 icons",
+    "outcome": "migrate",
+    "status": "in_progress",
+    "next_action": "Upload photos to asset storage"
+  },
+  {
+    "capability": "external providers",
+    "source": "External source-reference links only",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Keep source links"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "Home, salle and expo routes",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Create matching museum routes"
+  },
+  {
+    "capability": "callbacks",
+    "source": "None detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "webhooks",
+    "source": "None detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "schedules",
+    "source": "None detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "secrets",
+    "source": "No environment variables in source",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "cutover",
+    "source": "Clock tunnel arrival",
+    "outcome": "migrate",
+    "status": "in_progress",
+    "next_action": "Connect completed journey to museum"
+  },
+  {
+    "capability": "verification",
+    "source": "Museum browsing and accessibility",
+    "outcome": "verify",
+    "status": "pending",
+    "next_action": "Exercise source experience on desktop and mobile"
+  }
+]
