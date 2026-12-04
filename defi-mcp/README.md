@@ -214,7 +214,6 @@ Liens vers le site : `MUSEUM_FRONTEND_ROUTES` dans `django_settings.py` (`/expo/
 | `musee-2046/backend/MCP/museum_api/` | App Django : modèles, migrations, validation, services (recherche, graphe, visites, quiz, contributions), vues, admin, 46 tests |
 | `musee-2046/backend/MCP/data/museum_database.json` | Jeu de données d'origine, lu seulement. `data/mcp.sqlite3` est la base (non versionnée) |
 | `musee-2046/backend/MCP/deploy/` | Hébergement sur une seule adresse : `asgi.py` (site + Django + MCP), `render_start.sh`, `build_site.sh`, `site/` |
-| `musee-2046/backend/MCP/MCP_test/` | Preuve de concept initiale, conservée à part |
 
 Tests (depuis `musee-2046/backend/`) : `python manage.py test MCP.museum_api --settings=MCP.django_settings`.
 

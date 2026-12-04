@@ -1,6 +1,7 @@
 # Musée 2046 — Nuit de l'Info 2026
 
 Une équipe, un sujet et deux défis. Chacun a son dossier et son README.
+**Liens essentiels (vidéos, site en ligne, MCP) : [A_LIRE_EN_PREMIER.md](A_LIRE_EN_PREMIER.md).**
 
 | Dossier | Quoi | En ligne |
 |---|---|---|
@@ -26,8 +27,7 @@ apparaît dans le musée.
 | **Le site du Musée 2046** | Intro 3D, salles, fiches, frise du temps, « Composer ma visite », accessibilité | [`demo/1-site.md`](demo/1-site.md) |
 | **Le serveur MCP** | Recherche, liens, visite et quiz créés par l'IA et ouverts sur le site, proposition confirmée puis modérée | [`demo/2-mcp.md`](demo/2-mcp.md) |
 
-Les vidéos sont trop lourdes pour GitHub (plus de 100 Mo) : elles sont sur Google Drive, liens dans
-[`demo/README.md`](demo/README.md).
+**Les deux vidéos : [dossier Google Drive](https://drive.google.com/drive/folders/1InB26cdnGtfwK6EVb2Xfknqckhrxb5H-?usp=sharing)** (trop lourdes pour GitHub).
 
 ## Démarrage rapide (local)
 

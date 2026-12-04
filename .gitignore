@@ -15,3 +15,11 @@ HANDOFF.md
 defi-greenskill/chatgpt.txt
 defi-greenskill/gemini.txt
 *.mp4
+# .NET build output
+bin/
+obj/
+# Tool files and old proof of concept: kept locally, not in the repo
+musee-2046/frontend/.lovable/
+musee-2046/frontend/AGENTS.md
+musee-2046/frontend/README.md
+musee-2046/backend/MCP/MCP_test/
