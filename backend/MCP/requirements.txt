@@ -1,0 +1,4 @@
+# Extra dependencies of the MCP backend (on top of backend/requirements.txt).
+mcp==2.3.0
+httpx==0.28.1
+uvicorn==0.55.0
