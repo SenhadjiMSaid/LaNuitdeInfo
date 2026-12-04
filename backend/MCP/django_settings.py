@@ -121,3 +121,6 @@ try:
     CORS_ALLOW_HEADERS = (*default_headers, "x-edit-key")
 except ImportError:  # corsheaders not installed: no browser access anyway
     pass
+# Extra browser origins as regexes, comma-separated, e.g. ^https://[a-z0-9-]+\.lovable\.app$
+CORS_ALLOWED_ORIGIN_REGEXES = [r.strip() for r in os.environ.get("MUSEUM_CORS_ORIGIN_REGEXES", "").split(",")
+                               if r.strip()]

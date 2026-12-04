@@ -19,10 +19,10 @@ Assistant IA ──MCP (stdio | HTTP)──> mcp_server/server.py ──HTTPX─
 
 | | |
 |---|---|
-| Endpoint MCP | `https://<à compléter>.onrender.com/mcp` |
+| Endpoint MCP | `https://musee2046-mcp.onrender.com/mcp` |
 | Jeton de test | communiqué avec le rendu (`?key=<jeton>` ou `Authorization: Bearer <jeton>`) |
-| API Django | `https://<à compléter>.onrender.com/api/mcp/` |
-| Modération (admin) | `https://<à compléter>.onrender.com/admin/` |
+| API Django | `https://musee2046-mcp.onrender.com/api/mcp/` |
+| Modération (admin) | `https://musee2046-mcp.onrender.com/admin/` |
 
 Hébergé sur Render (HTTPS) : Django et le serveur MCP sur une seule adresse. La base est reconstruite
 depuis le catalogue JSON à chaque démarrage ; les visites et propositions créées en ligne sont donc
@@ -142,6 +142,7 @@ Variables d'environnement (dans `backend/.env` ou l'hébergeur) :
 | `MCP_HTTP_TOKEN` | Jeton que les clients MCP envoient (`?key=` ou `Bearer`) |
 | `MUSEUM_FRONTEND_URL` | Adresse du site, pour les liens (défaut `http://localhost:3000`) |
 | `MUSEUM_NUM_PROXIES` | `1` derrière un proxy ou un tunnel HTTPS |
+| `MUSEUM_CORS_ORIGIN_REGEXES` | Origines navigateur autorisées en plus (regex séparées par des virgules), ex. `^https://([a-z0-9-]+\.)*lovable\.app$` |
 
 Générer un secret : `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
 
