@@ -1,0 +1,26 @@
+{
+  "info": {"name": "Museum of Humanity API", "description": "Collection des routes publiques GET.", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [{"key": "base_url", "value": "http://127.0.0.1:8000"}],
+  "item": [
+    {"name": "Accueil", "request": {"method": "GET", "url": "{{base_url}}/api/"}},
+    {"name": "Santé", "request": {"method": "GET", "url": "{{base_url}}/api/health/"}},
+    {"name": "Musée", "request": {"method": "GET", "url": "{{base_url}}/api/museum/"}},
+    {"name": "Domaines", "request": {"method": "GET", "url": "{{base_url}}/api/domains/"}},
+    {"name": "Domaine", "request": {"method": "GET", "url": "{{base_url}}/api/domains/health/"}},
+    {"name": "Réalisations d'un domaine", "request": {"method": "GET", "url": "{{base_url}}/api/domains/health/achievements/"}},
+    {"name": "Salles", "request": {"method": "GET", "url": "{{base_url}}/api/rooms/"}},
+    {"name": "Salle", "request": {"method": "GET", "url": "{{base_url}}/api/rooms/room-ocean/"}},
+    {"name": "Réalisations d'une salle", "request": {"method": "GET", "url": "{{base_url}}/api/rooms/room-ocean/achievements/"}},
+    {"name": "Réalisations", "request": {"method": "GET", "url": "{{base_url}}/api/achievements/?page=1&page_size=12"}},
+    {"name": "Réalisation", "request": {"method": "GET", "url": "{{base_url}}/api/achievements/ach-001/"}},
+    {"name": "Réalisation aléatoire", "request": {"method": "GET", "url": "{{base_url}}/api/achievements/random/?domain=health"}},
+    {"name": "Sélection mise en avant", "request": {"method": "GET", "url": "{{base_url}}/api/achievements/featured/"}},
+    {"name": "Frise chronologique", "request": {"method": "GET", "url": "{{base_url}}/api/timeline/?room_id=room-ocean"}},
+    {"name": "Recherche", "request": {"method": "GET", "url": "{{base_url}}/api/search/?q=energie"}},
+    {"name": "Statistiques", "request": {"method": "GET", "url": "{{base_url}}/api/stats/"}},
+    {"name": "Visites", "request": {"method": "GET", "url": "{{base_url}}/api/tours/"}},
+    {"name": "Visite", "request": {"method": "GET", "url": "{{base_url}}/api/tours/room-ocean/"}},
+    {"name": "Schéma OpenAPI", "request": {"method": "GET", "url": "{{base_url}}/api/schema/"}},
+    {"name": "Swagger UI", "request": {"method": "GET", "url": "{{base_url}}/api/docs/"}}
+  ]
+}

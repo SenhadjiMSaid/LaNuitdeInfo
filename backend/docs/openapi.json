@@ -1,0 +1,59 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "Museum of Humanity API", "version": "1.0.0", "description": "API publique en lecture seule. Les scénarios futurs ne sont pas des faits."},
+  "servers": [{"url": "http://127.0.0.1:8000"}],
+  "components": {
+    "parameters": {
+      "year": {"name": "year", "in": "query", "schema": {"type": "integer"}},
+      "year_from": {"name": "year_from", "in": "query", "schema": {"type": "integer"}},
+      "year_to": {"name": "year_to", "in": "query", "schema": {"type": "integer"}},
+      "domain": {"name": "domain", "in": "query", "schema": {"type": "string"}},
+      "room_id": {"name": "room_id", "in": "query", "schema": {"type": "string"}},
+      "reality_status": {"name": "reality_status", "in": "query", "schema": {"type": "string", "enum": ["existing", "in_development", "future_scenario"]}},
+      "tag": {"name": "tag", "in": "query", "schema": {"type": "string"}},
+      "search": {"name": "search", "in": "query", "schema": {"type": "string"}},
+      "ordering": {"name": "ordering", "in": "query", "schema": {"type": "string", "description": "year, title, id, domain, room_id, reality_status; préfixe - pour décroissant"}},
+      "page": {"name": "page", "in": "query", "schema": {"type": "integer", "minimum": 1}},
+      "page_size": {"name": "page_size", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}}
+    },
+    "schemas": {
+      "Error": {"type": "object", "properties": {"error": {"type": "object", "properties": {"code": {"type": "string"}, "message": {"type": "string"}, "details": {"type": "object"}}}}},
+      "Museum": {"type": "object", "required": ["name", "perspective_year", "start_year", "end_year", "description", "disclaimer", "facts_checked_on"], "properties": {"name": {"type": "string"}, "perspective_year": {"type": "integer"}, "start_year": {"type": "integer"}, "end_year": {"type": "integer"}, "description": {"type": "string"}, "disclaimer": {"type": "string"}, "facts_checked_on": {"type": "string"}}},
+      "Domain": {"type": "object", "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "achievements_count": {"type": "integer"}}},
+      "Room": {"type": "object", "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "description": {"type": "string"}, "order": {"type": "integer"}, "achievements_count": {"type": "integer"}}},
+      "Achievement": {"type": "object", "required": ["id", "title", "year", "domain", "room_id", "reality_status", "reality_label", "image_url"], "properties": {"id": {"type": "string"}, "title": {"type": "string"}, "year": {"type": "integer"}, "domain": {"type": "string"}, "room_id": {"type": "string"}, "problem": {"type": "string"}, "description": {"type": "string"}, "solution": {"type": "string"}, "impact": {"type": "string"}, "real_world_inspiration": {"type": "string"}, "reality_status": {"type": "string", "enum": ["existing", "in_development", "future_scenario"]}, "reality_label": {"type": "string"}, "historical_perspective": {"type": "string"}, "tags": {"type": "array", "items": {"type": "string"}}, "image_prompt": {"type": "string"}, "image_url": {"type": "string", "nullable": true}, "sources": {"type": "array", "items": {"type": "string"}}}},
+      "AchievementPage": {"type": "object", "properties": {"count": {"type": "integer"}, "next": {"type": "string", "nullable": true}, "previous": {"type": "string", "nullable": true}, "results": {"type": "array", "items": {"$ref": "#/components/schemas/Achievement"}}}},
+      "TimelineYear": {"type": "object", "properties": {"year": {"type": "integer"}, "count": {"type": "integer"}, "achievements": {"type": "array", "items": {"$ref": "#/components/schemas/Achievement"}}}},
+      "TourStep": {"type": "object", "properties": {"step_order": {"type": "integer"}, "achievement_id": {"type": "string"}, "title": {"type": "string"}, "year": {"type": "integer"}, "description": {"type": "string"}, "historical_perspective": {"type": "string"}, "reality_status": {"type": "string"}, "reality_label": {"type": "string"}}},
+      "Tour": {"type": "object", "properties": {"id": {"type": "string"}, "title": {"type": "string"}, "description": {"type": "string"}, "room_id": {"type": "string"}, "total_steps": {"type": "integer"}, "estimated_duration_minutes": {"type": "integer"}, "steps": {"type": "array", "items": {"$ref": "#/components/schemas/TourStep"}}}},
+      "Statistics": {"type": "object", "properties": {"total_achievements": {"type": "integer"}, "total_rooms": {"type": "integer"}, "total_domains": {"type": "integer"}, "achievements_by_year": {"type": "object", "additionalProperties": {"type": "integer"}}, "achievements_by_domain": {"type": "object", "additionalProperties": {"type": "integer"}}, "achievements_by_room": {"type": "object", "additionalProperties": {"type": "integer"}}, "achievements_by_reality_status": {"type": "object", "additionalProperties": {"type": "integer"}}, "earliest_year": {"type": "integer", "nullable": true}, "latest_year": {"type": "integer", "nullable": true}}}
+    },
+    "responses": {
+      "BadRequest": {"description": "Paramètre invalide", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "NotFound": {"description": "Ressource inexistante", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "Unavailable": {"description": "Données indisponibles", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+    }
+  },
+  "paths": {
+    "/api/": {"get": {"summary": "Point d'entrée", "responses": {"200": {"description": "Routes principales"}}}},
+    "/api/health/": {"get": {"summary": "Santé du serveur et des données", "responses": {"200": {"description": "Données disponibles"}, "503": {"description": "Données indisponibles"}}}},
+    "/api/museum/": {"get": {"summary": "Informations générales et avertissement", "responses": {"200": {"description": "Musée", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Museum"}}}}, "503": {"$ref": "#/components/responses/Unavailable"}}}},
+    "/api/domains/": {"get": {"summary": "Domaines", "responses": {"200": {"description": "Liste", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Domain"}}}}}}}},
+    "/api/domains/{domain_id}/": {"get": {"summary": "Domaine", "parameters": [{"name": "domain_id", "in": "path", "required": true, "schema": {"type": "string"}}], "responses": {"200": {"description": "Domaine", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Domain"}}}}, "404": {"$ref": "#/components/responses/NotFound"}}}},
+    "/api/domains/{domain_id}/achievements/": {"get": {"summary": "Réalisations d'un domaine", "parameters": [{"name": "domain_id", "in": "path", "required": true, "schema": {"type": "string"}}], "responses": {"200": {"description": "Page de réalisations", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AchievementPage"}}}}}}},
+    "/api/rooms/": {"get": {"summary": "Salles triées par ordre", "responses": {"200": {"description": "Liste", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Room"}}}}}}}},
+    "/api/rooms/{room_id}/": {"get": {"summary": "Salle", "parameters": [{"name": "room_id", "in": "path", "required": true, "schema": {"type": "string"}}], "responses": {"200": {"description": "Salle", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Room"}}}}, "404": {"$ref": "#/components/responses/NotFound"}}}},
+    "/api/rooms/{room_id}/achievements/": {"get": {"summary": "Réalisations d'une salle", "parameters": [{"name": "room_id", "in": "path", "required": true, "schema": {"type": "string"}}], "responses": {"200": {"description": "Page de réalisations", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AchievementPage"}}}}}}},
+    "/api/achievements/": {"get": {"summary": "Réalisations avec filtres", "parameters": [{"$ref": "#/components/parameters/year"}, {"$ref": "#/components/parameters/year_from"}, {"$ref": "#/components/parameters/year_to"}, {"$ref": "#/components/parameters/domain"}, {"$ref": "#/components/parameters/room_id"}, {"$ref": "#/components/parameters/reality_status"}, {"$ref": "#/components/parameters/tag"}, {"$ref": "#/components/parameters/search"}, {"$ref": "#/components/parameters/ordering"}, {"$ref": "#/components/parameters/page"}, {"$ref": "#/components/parameters/page_size"}], "responses": {"200": {"description": "Page de réalisations", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AchievementPage"}}}}, "400": {"$ref": "#/components/responses/BadRequest"}}}},
+    "/api/achievements/{achievement_id}/": {"get": {"summary": "Réalisation", "parameters": [{"name": "achievement_id", "in": "path", "required": true, "schema": {"type": "string"}}], "responses": {"200": {"description": "Réalisation", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Achievement"}}}}, "404": {"$ref": "#/components/responses/NotFound"}}}},
+    "/api/achievements/random/": {"get": {"summary": "Réalisation aléatoire parmi les filtres", "responses": {"200": {"description": "Réalisation", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Achievement"}}}}}}},
+    "/api/achievements/featured/": {"get": {"summary": "Sélection déterministe et diversifiée", "responses": {"200": {"description": "Sélection", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Achievement"}}}}}}}},
+    "/api/timeline/": {"get": {"summary": "Frise chronologique filtrable", "responses": {"200": {"description": "Années", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/TimelineYear"}}}}}}}},
+    "/api/search/": {"get": {"summary": "Recherche insensible aux accents", "parameters": [{"name": "q", "in": "query", "required": true, "schema": {"type": "string"}}], "responses": {"200": {"description": "Page de résultats", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AchievementPage"}}}}, "400": {"$ref": "#/components/responses/BadRequest"}}}},
+    "/api/stats/": {"get": {"summary": "Statistiques dynamiques", "responses": {"200": {"description": "Statistiques", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Statistics"}}}}}}},
+    "/api/tours/": {"get": {"summary": "Visites guidées", "responses": {"200": {"description": "Visites", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Tour"}}}}}}}},
+    "/api/tours/{room_id}/": {"get": {"summary": "Visite d'une salle", "parameters": [{"name": "room_id", "in": "path", "required": true, "schema": {"type": "string"}}], "responses": {"200": {"description": "Visite", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Tour"}}}}, "404": {"$ref": "#/components/responses/NotFound"}}}},
+    "/api/schema/": {"get": {"summary": "Schéma OpenAPI", "responses": {"200": {"description": "Schéma OpenAPI"}}}},
+    "/api/docs/": {"get": {"summary": "Interface Swagger UI", "responses": {"200": {"description": "Page HTML"}}}}
+  }
+}
