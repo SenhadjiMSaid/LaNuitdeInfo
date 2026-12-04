@@ -1,0 +1,25 @@
+id: gs-php-db-query-in-loop
+language: php
+severity: warning
+message: "Database query executed once per loop iteration (possible N+1)."
+note: "Fetch rows in one query (WHERE id IN (...), JOIN, Eloquent with()/load()), index them by id, and batch writes (multi-row INSERT, upsert, one transaction)."
+url: references/database.md#n-plus-one
+metadata:
+  category: database,network
+  impact: high
+  confidence: medium
+  concept: GCI72 (creedengo, independently re-implemented)
+rule:
+  matches: php-in-loop
+  any:
+    - kind: function_call_expression
+      has: {field: function, regex: '^(mysqli_query|mysqli_prepare|mysqli_stmt_execute|mysql_query|pg_query|pg_query_params|pg_execute|sqlite_query|oci_execute|sqlsrv_query)$'}
+    - kind: member_call_expression
+      all:
+        - has: {field: name, regex: '^(query|prepare|exec|execute|fetchAll|fetchAssociative|executeQuery|executeStatement|select|insert|update|delete|find|findOneBy|findBy|first|get)$'}
+        - has: {field: object, regex: '(?i)(pdo|db|dbh|conn|connection|mysqli|database|stmt|em|entityManager|repo|repository|query|builder|wpdb)$'}
+    - kind: scoped_call_expression
+      all:
+        - has: {field: name, regex: '^(find|findOrFail|findMany|where|whereIn|firstWhere|firstOrCreate|updateOrCreate|query|select|table)$'}
+        - has: {field: scope, regex: '^(DB|[A-Z]\w*)$'}
+        - not: {has: {field: scope, regex: '^(Schema|Str|Arr|Cache|Log|Config|Route|Collection|Carbon)$'}}

@@ -1,0 +1,14 @@
+{
+  "name": "greenskill",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Development helpers for the GreenSkill Claude skill (the skill itself needs no npm install).",
+  "license": "MIT",
+  "scripts": {
+    "test:rules": "ast-grep test -c .claude/skills/greenskill-analyser/sgconfig.yml --skip-snapshot-tests",
+    "scan": "python .claude/skills/greenskill-analyser/scripts/scan.py"
+  },
+  "devDependencies": {
+    "@ast-grep/cli": "^0.51.3"
+  }
+}

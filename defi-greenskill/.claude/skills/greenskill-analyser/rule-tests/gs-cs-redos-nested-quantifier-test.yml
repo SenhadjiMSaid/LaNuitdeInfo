@@ -1,0 +1,17 @@
+id: gs-cs-redos-nested-quantifier
+valid:
+  - |
+    var fixedRx = new Regex(@"^(?:\w+(?:\s\w+)*\s?)?$");
+  - |
+    var re = new Regex(@"^(\d+,)*\d+$");
+  - |
+    var re = new Regex(@"^(a+)+$", RegexOptions.NonBacktracking);
+  - |
+    var s = "(a+)+";
+invalid:
+  - |
+    var re = new Regex(@"^(a+)+$");
+  - |
+    bool ok = Regex.IsMatch(input, @"^(\w+\s?)*$");
+  - |
+    [GeneratedRegex(@"^([a-z0-9]+)*@x\.com$")] private static partial Regex Mail();

@@ -1,0 +1,27 @@
+id: gs-py-db-query-in-loop
+valid:
+  - |
+    def f(ids):
+        rows = cur.execute("select * from u where id in (%s)" % ",".join("?" * len(ids)), ids).fetchall()
+        for r in rows:
+            print(r)
+  - |
+    def f(xs, d):
+        for x in xs:
+            d.get(x)
+invalid:
+  - |
+    def f(ids):
+        for i in ids:
+            cur.execute("select * from u where id = ?", (i,))
+  - |
+    def f(orders):
+        for o in orders:
+            c = Customer.objects.get(pk=o.customer_id)
+  - |
+    def f(ids):
+        return [session.query(User).get(i) for i in ids]
+  - |
+    def f(items):
+        for it in items:
+            self.conn.execute("insert into t values (?)", (it,))

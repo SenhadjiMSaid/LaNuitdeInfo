@@ -1,0 +1,19 @@
+id: gs-java-regex-in-loop
+language: java
+severity: warning
+message: "Regular expression compiled on every loop iteration (Pattern.compile, String.matches/replaceAll/replaceFirst)."
+note: "Hoist `private static final Pattern P = Pattern.compile(...)` and use P.matcher(s).matches() / replaceAll(). String.split with a single literal char has a fast path and is fine."
+url: references/cpu-and-algorithms.md#repeated-expensive-initialisation
+metadata:
+  category: cpu
+  impact: medium
+  confidence: high
+  concept: GCI77 (creedengo, independently re-implemented)
+rule:
+  matches: java-in-loop
+  kind: method_invocation
+  any:
+    - pattern: Pattern.compile($$$)
+    - pattern: $S.matches($R)
+    - pattern: $S.replaceAll($R, $T)
+    - pattern: $S.replaceFirst($R, $T)

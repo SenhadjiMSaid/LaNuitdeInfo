@@ -1,0 +1,35 @@
+id: gs-js-db-query-in-loop
+language: javascript
+severity: warning
+message: "Database query executed once per loop iteration (possible N+1): N round-trips and N query executions."
+note: |
+  Fetch all rows in one query (WHERE id IN / ANY($1), include/populate/join, findMany({where:{id:{in:ids}}}))
+  and index them in a Map; batch writes (createMany, insertMany, bulkCreate, bulkWrite, one transaction).
+  Check ordering, missing keys and transaction semantics.
+url: references/database.md#n-plus-one
+metadata:
+  category: database,network
+  impact: high
+  confidence: medium
+  concept: GCI72 (creedengo, independently re-implemented)
+rule:
+  matches: js-in-loop
+  kind: call_expression
+  has:
+    field: function
+    kind: member_expression
+    any:
+      - all:
+          - has: {field: property, regex: '^(query|execute|run|all|get|raw|exec)$'}
+          - has: {field: object, regex: '(?i)(^|\.)(db|pool|conn|connection|client|knex|sql|database|sequelize|pg|mysql|sqlite|stmt|statement)$'}
+      - all:
+          - has: {field: property, regex: '^(findUnique|findUniqueOrThrow|findFirst|findFirstOrThrow|findMany|create|update|upsert|delete|count|aggregate)$'}
+          - has: {field: object, regex: '(?i)^(this\.)?(prisma|db|tx)\.\w+$'}
+      - all:
+          - has: {field: property, regex: '^(findById|findOne|findByPk|findAll|findOneAndUpdate|updateOne|insertOne|deleteOne|countDocuments)$'}
+      # `save` alone is ambiguous: Canvas 2D (`ctx.save()`), Konva/Pixi graphics and editors use it for
+      # drawing state. Only an ORM-looking receiver (Mongoose doc/model, entity, repository) counts.
+      - all:
+          - has: {field: property, regex: '^save$'}
+          - not:
+              has: {field: object, regex: '(?i)(^|\.)(ctx|context|ctx2d|context2d|canvas|g|gfx|graphics|painter|editor|state|history|stage|layer|renderer)$'}

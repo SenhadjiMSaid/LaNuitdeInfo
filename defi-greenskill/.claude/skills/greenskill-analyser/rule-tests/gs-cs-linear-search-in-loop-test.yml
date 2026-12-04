@@ -1,0 +1,29 @@
+id: gs-cs-linear-search-in-loop
+valid:
+  - |
+    var known = new HashSet<int>(ids);
+    foreach (var o in orders) { if (knownSet.Contains(o.CustomerId)) n++; }
+  - |
+    foreach (var line in lines) { if (line.Contains("ERROR")) errors++; }
+  - |
+    var byId = customers.ToDictionary(c => c.Id);
+    foreach (var o in orders) { var c = byId[o.CustomerId]; }
+  - |
+    if (ids.Contains(5)) Go();
+  - |
+    var r = await _context.Orders.Where(o => userIds.Contains(o.UserId)).ToListAsync();
+  - |
+    var q = _productRepository.Table.Where(p => productIds.Contains(p.Id));
+  - |
+    orders = orders.Where(o => osIds.Contains(o.OrderStatusId));
+  - |
+    foreach (var row in rows) { var o = allOrders.FirstOrDefault(p => p.Id == row.Id); }
+invalid:
+  - |
+    foreach (var o in orders) { if (activeIds.Contains(o.CustomerId)) total += o.Amount; }
+  - |
+    foreach (var o in orders) { var c = customers.FirstOrDefault(c => c.Id == o.CustomerId); }
+  - |
+    var r = orders.Where(o => blockedUserIds.Contains(o.UserId)).ToList();
+  - |
+    for (int i = 0; i < n; i++) { var p = products.Find(p => p.Sku == skus[i]); }

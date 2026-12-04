@@ -1,0 +1,11 @@
+id: gs-java-db-query-in-loop
+valid:
+  - |
+    class A { void m(List<Long> ids) { List<User> us = userRepository.findAllById(ids); for (User u : us) print(u); } }
+invalid:
+  - |
+    class A { void m(List<Order> os) { for (Order o : os) { Customer c = customerRepository.findById(o.getCustomerId()).orElseThrow(); } } }
+  - |
+    class A { void m(List<Long> ids) throws Exception { for (Long id : ids) { ResultSet rs = stmt.executeQuery("select * from u where id=" + id); } } }
+  - |
+    class A { void m(List<Item> items) { items.forEach(i -> itemRepo.save(i)); } }

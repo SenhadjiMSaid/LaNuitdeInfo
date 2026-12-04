@@ -1,0 +1,7 @@
+id: gs-js-dom-query-in-loop
+valid:
+  - |
+    const t = document.getElementById("total"); for (const x of xs) { t.value += x; }
+invalid:
+  - |
+    for (const x of xs) { document.getElementById("total").value += x; }

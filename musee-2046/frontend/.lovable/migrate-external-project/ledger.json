@@ -1,0 +1,79 @@
+[
+  {
+    "capability": "code",
+    "source": "React 19 + react-router SPA (JSX), three.js scenes",
+    "outcome": "migrated to TanStack Start routes (/, /salle/$id, /expo/$id) in TypeScript",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "schema",
+    "source": "none (static JSON content)",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "records",
+    "source": "public/data/expositions.json bundled in archive",
+    "outcome": "bundled as src/data/expositions.json (55 achievements, 8 rooms, 15 domains)",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "auth identities",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "authorization",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "50 WebP illustrations in public/images/achievements",
+    "outcome": "50 illustrations uploaded as Lovable assets (src/assets/achievements)",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "external providers",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "public endpoints, callbacks, webhooks, schedules",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "secrets",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "installable app (PWA)",
+    "source": "vite-plugin-pwa manifest + service worker",
+    "outcome": "partial",
+    "status": "accepted_gap",
+    "next_action": "Offline service worker not carried over; web manifest and icons shipped"
+  },
+  {
+    "capability": "verification",
+    "source": "-",
+    "outcome": "Browser run: intro, hall, timeline, room, detail, simple mode, status filter, 404; desktop and mobile",
+    "status": "verified",
+    "next_action": "Browser check of hall, room, detail, simple mode"
+  }
+]

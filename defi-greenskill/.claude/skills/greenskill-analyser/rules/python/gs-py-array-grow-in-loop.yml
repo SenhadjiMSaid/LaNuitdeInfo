@@ -1,0 +1,33 @@
+id: gs-py-array-grow-in-loop
+language: python
+severity: warning
+message: "DataFrame/ndarray grown inside a loop (pd.concat/np.append/np.concatenate/vstack/df.loc[len(df)]): every step copies all previous rows, O(n^2)."
+note: |
+  Unlike Python lists, DataFrames and ndarrays have no amortised append: each call allocates a new
+  block and copies everything. Collect rows/frames in a list and call pd.concat / pd.DataFrame /
+  np.array / np.concatenate ONCE after the loop, or preallocate (np.empty(n)) and fill by index.
+url: references/memory.md#accumulating-copies
+metadata:
+  category: memory
+  impact: high
+  confidence: high
+  concept: pandas maintainers' guidance (concat once), NumPy docs (np.append copies) - GreenSkill original rule
+rule:
+  matches: py-in-loop
+  any:
+    - kind: assignment
+      all:
+        - has: {field: left, pattern: $A}
+        - has:
+            field: right
+            kind: call
+            any:
+              - all:
+                  - has: {field: function, regex: '^(pd|pandas)\.concat$|^(np|numpy)\.(append|concatenate|vstack|hstack|row_stack|column_stack|dstack|insert)$'}
+                  - has: {field: arguments, has: {stopBy: end, pattern: $A}}
+              - has: {field: function, kind: attribute, all: [{has: {field: object, pattern: $A}}, {has: {field: attribute, regex: '^_?append$'}}]}
+    - kind: assignment
+      has:
+        field: left
+        kind: subscript
+        pattern: $DF.loc[len($DF)]

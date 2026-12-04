@@ -1,0 +1,7 @@
+id: gs-cs-regex-ctor-in-loop
+valid:
+  - |
+    class A { static readonly Regex R = new Regex("^a+$", RegexOptions.Compiled); bool M(string[] xs) { foreach (var x in xs) { if (R.IsMatch(x)) return true; } return false; } }
+invalid:
+  - |
+    class A { bool M(string[] xs) { foreach (var x in xs) { var r = new Regex("^a+$"); if (r.IsMatch(x)) return true; } return false; } }

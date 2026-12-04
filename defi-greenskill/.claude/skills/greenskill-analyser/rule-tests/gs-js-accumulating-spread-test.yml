@@ -1,0 +1,25 @@
+id: gs-js-accumulating-spread
+valid:
+  - |
+    const byId = rows.reduce((acc, r) => { acc[r.id] = r; return acc; }, {});
+  - |
+    const all = items.reduce((acc, x) => acc.concat(x.tags), []);
+  - |
+    const copy = [...items, extra];
+  - |
+    const merged = items.map(x => ({ ...x, done: true }));
+  - |
+    const top = values.reduce((acc, v) => Math.max(...acc, v), 0);
+  - |
+    for (const x of xs) { const o = { ...defaults, x }; use(o); }
+invalid:
+  - |
+    const ids = rows.reduce((acc, r) => [...acc, r.id], []);
+  - |
+    const byId = rows.reduce((acc, r) => ({ ...acc, [r.id]: r }), {});
+  - |
+    const m = rows.reduce(function (acc = {}, r) { return { ...acc, [r.k]: r.v }; }, {});
+  - |
+    let out = []; for (const x of xs) { out = [...out, f(x)]; }
+  - |
+    let state = {}; items.forEach(i => { state = { ...state, [i.id]: i }; });

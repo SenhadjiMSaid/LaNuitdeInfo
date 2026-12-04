@@ -1,0 +1,9 @@
+id: gs-java-expensive-object-in-loop
+valid:
+  - |
+    class A { static final ObjectMapper M = new ObjectMapper(); void m(List<String> xs) throws Exception { for (String x : xs) { M.readTree(x); } } }
+invalid:
+  - |
+    class A { void m(List<String> xs) throws Exception { for (String x : xs) { new ObjectMapper().readTree(x); } } }
+  - |
+    class A { void m(List<URI> us) { for (URI u : us) { var c = HttpClient.newHttpClient(); } } }

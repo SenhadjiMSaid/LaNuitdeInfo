@@ -1,0 +1,22 @@
+# Python: inside a for/while body or the element expression of a comprehension.
+id: py-in-loop
+language: python
+rule:
+  any:
+    - inside:
+        stopBy: end
+        field: body
+        any:
+          - kind: for_statement
+          - kind: while_statement
+    - inside:
+        stopBy: end
+        field: body
+        any:
+          - kind: list_comprehension
+          - kind: set_comprehension
+          - kind: dictionary_comprehension
+          - kind: generator_expression
+    - inside:
+        stopBy: end
+        kind: if_clause

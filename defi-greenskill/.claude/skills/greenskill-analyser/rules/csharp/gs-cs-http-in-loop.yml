@@ -1,0 +1,28 @@
+id: gs-cs-http-in-loop
+language: csharp
+severity: warning
+message: "HTTP/web-service call executed once per loop iteration (N round-trips, N payloads, N server-side executions)."
+note: |
+  Prefer, in order: remove duplicate calls (dedupe keys, memoize within the operation), use a batch/bulk
+  endpoint, fetch once before the loop and look up locally, or cache with an explicit lifetime.
+  Running the same calls concurrently (Task.WhenAll) lowers latency but NOT the number of requests,
+  bytes or server work: do not report it as a resource saving.
+url: references/network.md#calls-in-loops
+metadata:
+  category: network
+  impact: high
+  confidence: medium
+  concept: "Salvia challenge example; creedengo GCI502 (mobile) concept"
+rule:
+  matches: cs-in-loop
+  kind: invocation_expression
+  any:
+    - has:
+        field: function
+        kind: member_access_expression
+        has:
+          field: name
+          regex: '^(GetAsync|PostAsync|PutAsync|PatchAsync|DeleteAsync|SendAsync|GetStringAsync|GetByteArrayAsync|GetStreamAsync|GetFromJsonAsync|PostAsJsonAsync|PutAsJsonAsync|PatchAsJsonAsync|DeleteFromJsonAsync|DownloadString|DownloadStringTaskAsync|DownloadData|DownloadDataTaskAsync|DownloadFile|DownloadFileTaskAsync|UploadString|UploadData|UploadValues|GetResponse|GetResponseAsync)(<.*>)?$'
+    - has:
+        field: function
+        regex: '^(WebRequest|HttpWebRequest)\.Create(Http)?$'

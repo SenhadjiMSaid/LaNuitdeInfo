@@ -1,0 +1,7 @@
+id: gs-js-polling-interval
+valid:
+  - |
+    setInterval(() => tick(), 1000);
+invalid:
+  - |
+    setInterval(async () => { const r = await fetch("/status"); update(await r.json()); }, 2000);

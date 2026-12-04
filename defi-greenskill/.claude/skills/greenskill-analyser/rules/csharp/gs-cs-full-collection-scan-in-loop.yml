@@ -1,0 +1,40 @@
+id: gs-cs-full-collection-scan-in-loop
+language: csharp
+severity: warning
+message: "Whole collection (all*) scanned again for every item: linear search on a list (Contains/IndexOf/Find/FirstOrDefault(pred)/Any(pred)) inside a loop or LINQ lambda: O(n*m) overall."
+note: |
+  Typical web-app hot spot: an import/sync loop over every row that searches a list holding a whole
+  table (allProducts, allCustomers...): O(rows x table). Build a HashSet<T> (membership) or Dictionary<TKey,T>/ToLookup (lookup by key) once before the
+  loop: O(n+m). Check the receiver: HashSet/Dictionary are already O(1), and inside an EF Core
+  IQueryable expression `ids.Contains(x.Id)` is translated to SQL IN (not a problem). Custom key
+  types need correct Equals/GetHashCode.
+url: references/cpu-and-algorithms.md#linear-lookups-in-loops
+metadata:
+  category: cpu
+  impact: high
+  confidence: high
+  concept: GreenSkill original (C#)
+rule:
+  matches: cs-in-loop
+  kind: invocation_expression
+  all:
+    - has:
+        field: function
+        kind: member_access_expression
+        all:
+          - has:
+              field: name
+              regex: '^(Contains|IndexOf|LastIndexOf|Find|FindIndex|Exists|FirstOrDefault|First|SingleOrDefault|Single|Any|Where|Count)$'
+          - has: {field: expression, regex: '^_?(all|every)[A-Z]\w*$'}
+          - not: {has: {field: expression, regex: '^(string|String|Regex)$'}}
+    - any:
+        - has: {field: arguments, has: {kind: argument, has: {kind: lambda_expression}}}
+        - has: {field: function, has: {field: name, regex: '^(Contains|IndexOf|LastIndexOf)$'}}
+    # `query = query.Where(...)` composes a deferred query (IQueryable -> SQL IN), not an in-memory loop.
+    - not: {inside: {stopBy: end, kind: assignment_expression, pattern: $Q = $Q.Where($$$ARGS)}}
+    # EF Core / IQueryable expression trees are translated to SQL (ids.Contains -> IN): not in-memory.
+    - not:
+        inside:
+          stopBy: end
+          kind: invocation_expression
+          has: {field: function, regex: '(?i)(context|db|dbset|repository|repo|table|query|queryable|session)\b'}

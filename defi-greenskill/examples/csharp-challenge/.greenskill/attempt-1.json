@@ -1,0 +1,322 @@
+{
+  "schema": "greenskill.decision/1",
+  "tool": "greenskill compare.py 1.0.0",
+  "timestamp": "2026-12-04T04:44:22+0100",
+  "finding": "gs-cs-string-concat-in-loop @ Before.cs:13",
+  "change": "string += in foreach -> pre-sized StringBuilder",
+  "baseline_file": "C:\\Users\\oussa\\Desktop\\greencode\\examples\\csharp-challenge\\.greenskill\\baseline-1.json",
+  "candidate_file": "C:\\Users\\oussa\\Desktop\\greencode\\examples\\csharp-challenge\\.greenskill\\candidate-1.json",
+  "workload": [
+    "C:\\Users\\oussa\\AppData\\Local\\greenskill-dotnet\\sdk\\dotnet.exe",
+    "bin/Release/net8.0/GreenDemo.dll",
+    "csv"
+  ],
+  "runs": {
+    "baseline": 10,
+    "candidate": 10
+  },
+  "environment": {
+    "os": "Windows",
+    "os_release": "11",
+    "machine": "AMD64",
+    "python": "3.13.5",
+    "cpu_count": 16,
+    "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "total_memory_mb": 16085,
+    "cpu_freq_mhz": 2301,
+    "on_battery": false
+  },
+  "min_effect": 0.05,
+  "budgets": {
+    "cpu_total_s": 0.05,
+    "cpu_user_s": 0.1,
+    "cpu_system_s": 0.25,
+    "wall_time_s": 0.1,
+    "peak_rss_mb": 0.1,
+    "peak_tree_commit_mb": 0.1,
+    "io_read_ops": 0.1,
+    "io_write_ops": 0.1,
+    "io_read_mb": 0.1,
+    "io_write_mb": 0.1,
+    "energy_pkg_j": 0.05
+  },
+  "verdict": "accepted",
+  "reasons": [
+    "target improved: cpu_total_s -97.2%",
+    "workload output identical (SHA-256 of stdout)"
+  ],
+  "checks": {
+    "tests_before": "pass",
+    "tests_after": "pass",
+    "exit_codes": {
+      "baseline": [
+        0
+      ],
+      "candidate": [
+        0
+      ]
+    },
+    "stdout_identical": true
+  },
+  "target": [
+    "cpu_total_s"
+  ],
+  "metrics": [
+    {
+      "metric": "wall_time_s",
+      "unit": "s",
+      "provenance": "measured",
+      "method": "time.perf_counter around the whole process lifetime (includes startup)",
+      "baseline": {
+        "median": 1.9424079999989772,
+        "min": 1.8942900999973062,
+        "max": 2.0327838999946835,
+        "n": 10
+      },
+      "candidate": {
+        "median": 0.07401414999912959,
+        "min": 0.0690247000020463,
+        "max": 0.0887323999995715,
+        "n": 10
+      },
+      "abs_change": -1.8683938499998476,
+      "rel_change": -0.9618956727941974,
+      "ci95_ratio": [
+        0.0361888085952105,
+        0.039977461650098606
+      ],
+      "significant": true,
+      "direction": "better"
+    },
+    {
+      "metric": "cpu_user_s",
+      "unit": "s",
+      "provenance": "measured",
+      "method": "OS accounting: user-mode CPU time of the process tree",
+      "baseline": {
+        "median": 1.609375,
+        "min": 1.4375,
+        "max": 1.84375,
+        "n": 10
+      },
+      "candidate": {
+        "median": 0.046875,
+        "min": 0.0,
+        "max": 0.078125,
+        "n": 10
+      },
+      "abs_change": -1.5625,
+      "rel_change": -0.970873786407767,
+      "ci95_ratio": [
+        0.015,
+        0.041237113402061855
+      ],
+      "significant": true,
+      "direction": "better"
+    },
+    {
+      "metric": "cpu_system_s",
+      "unit": "s",
+      "provenance": "measured",
+      "method": "OS accounting: kernel-mode CPU time of the process tree",
+      "baseline": {
+        "median": 1.2578125,
+        "min": 1.109375,
+        "max": 1.40625,
+        "n": 10
+      },
+      "candidate": {
+        "median": 0.03125,
+        "min": 0.0,
+        "max": 0.0625,
+        "n": 10
+      },
+      "abs_change": -1.2265625,
+      "rel_change": -0.9751552795031055,
+      "ci95_ratio": [
+        0.011904761904761904,
+        0.03870967741935484
+      ],
+      "significant": true,
+      "direction": "better"
+    },
+    {
+      "metric": "cpu_total_s",
+      "unit": "s",
+      "provenance": "measured",
+      "method": "cpu_user_s + cpu_system_s",
+      "baseline": {
+        "median": 2.8359375,
+        "min": 2.6875,
+        "max": 3.140625,
+        "n": 10
+      },
+      "candidate": {
+        "median": 0.078125,
+        "min": 0.0625,
+        "max": 0.09375,
+        "n": 10
+      },
+      "abs_change": -2.7578125,
+      "rel_change": -0.9724517906336089,
+      "ci95_ratio": [
+        0.021621621621621623,
+        0.02981029810298103
+      ],
+      "significant": true,
+      "direction": "better"
+    },
+    {
+      "metric": "peak_rss_mb",
+      "unit": "MiB",
+      "provenance": "measured",
+      "method": "Windows PeakWorkingSetSize of the root process (exact; children not included - see peak_tree_commit_mb)",
+      "baseline": {
+        "median": 67.001953125,
+        "min": 64.375,
+        "max": 103.39453125,
+        "n": 10
+      },
+      "candidate": {
+        "median": 34.51953125,
+        "min": 34.4609375,
+        "max": 34.58984375,
+        "n": 10
+      },
+      "abs_change": -32.482421875,
+      "rel_change": -0.48479813438274305,
+      "ci95_ratio": [
+        0.44059220856907855,
+        0.529685018131687
+      ],
+      "significant": true,
+      "direction": "better"
+    },
+    {
+      "metric": "peak_tree_commit_mb",
+      "unit": "MiB",
+      "provenance": "measured",
+      "method": "Windows Job Object PeakJobMemoryUsed (private committed memory of the whole tree)",
+      "baseline": {
+        "median": 51.265625,
+        "min": 48.65234375,
+        "max": 87.671875,
+        "n": 10
+      },
+      "candidate": {
+        "median": 17.548828125,
+        "min": 17.453125,
+        "max": 17.62890625,
+        "n": 10
+      },
+      "abs_change": -33.716796875,
+      "rel_change": -0.657688204815605,
+      "ci95_ratio": [
+        0.2792720044723275,
+        0.35450819672131145
+      ],
+      "significant": true,
+      "direction": "better"
+    },
+    {
+      "metric": "io_read_ops",
+      "unit": "ops",
+      "provenance": "measured",
+      "method": "Windows Job Object I/O counters for the tree (files, pipes, devices; includes OS cache hits - not physical disk)",
+      "baseline": {
+        "median": 31.0,
+        "min": 31,
+        "max": 31,
+        "n": 10
+      },
+      "candidate": {
+        "median": 31.0,
+        "min": 31,
+        "max": 31,
+        "n": 10
+      },
+      "abs_change": 0.0,
+      "rel_change": 0.0,
+      "ci95_ratio": null,
+      "significant": false,
+      "direction": "within_noise",
+      "note": "absolute change +0 ops is below the noise floor (50)"
+    },
+    {
+      "metric": "io_write_ops",
+      "unit": "ops",
+      "provenance": "measured",
+      "method": "Windows Job Object I/O counters for the tree (files, pipes, devices; includes OS cache hits - not physical disk)",
+      "baseline": {
+        "median": 2.0,
+        "min": 2,
+        "max": 2,
+        "n": 10
+      },
+      "candidate": {
+        "median": 2.0,
+        "min": 2,
+        "max": 2,
+        "n": 10
+      },
+      "abs_change": 0.0,
+      "rel_change": 0.0,
+      "ci95_ratio": null,
+      "significant": false,
+      "direction": "within_noise",
+      "note": "absolute change +0 ops is below the noise floor (50)"
+    },
+    {
+      "metric": "io_read_mb",
+      "unit": "MiB",
+      "provenance": "measured",
+      "method": "Windows Job Object I/O counters for the tree (files, pipes, devices; includes OS cache hits - not physical disk)",
+      "baseline": {
+        "median": 0.06430625915527344,
+        "min": 0.06430625915527344,
+        "max": 0.06430625915527344,
+        "n": 10
+      },
+      "candidate": {
+        "median": 0.06430625915527344,
+        "min": 0.06430625915527344,
+        "max": 0.06430625915527344,
+        "n": 10
+      },
+      "abs_change": 0.0,
+      "rel_change": 0.0,
+      "ci95_ratio": null,
+      "significant": false,
+      "direction": "within_noise",
+      "note": "absolute change +0 MiB is below the noise floor (1.0)"
+    },
+    {
+      "metric": "io_write_mb",
+      "unit": "MiB",
+      "provenance": "measured",
+      "method": "Windows Job Object I/O counters for the tree (files, pipes, devices; includes OS cache hits - not physical disk)",
+      "baseline": {
+        "median": 4.57763671875e-05,
+        "min": 4.57763671875e-05,
+        "max": 4.57763671875e-05,
+        "n": 10
+      },
+      "candidate": {
+        "median": 4.57763671875e-05,
+        "min": 4.57763671875e-05,
+        "max": 4.57763671875e-05,
+        "n": 10
+      },
+      "abs_change": 0.0,
+      "rel_change": 0.0,
+      "ci95_ratio": null,
+      "significant": false,
+      "direction": "within_noise",
+      "note": "absolute change +0 MiB is below the noise floor (1.0)"
+    }
+  ],
+  "regressions": [],
+  "unavailable": {
+    "energy_pkg_j": "no readable RAPL counter (Linux /sys/class/powercap); energy is NOT estimated from time - use an external meter or CodeCarbon if energy figures are required"
+  }
+}

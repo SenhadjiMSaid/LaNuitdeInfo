@@ -1,0 +1,18 @@
+id: gs-cs-sleep-polling
+language: csharp
+severity: info
+message: "Sleep/delay inside a while loop: polling keeps the process waking up (and often querying) even when nothing changed."
+note: "Prefer an event, callback, SemaphoreSlim/Channel, FileSystemWatcher, push notification or exponential back-off with a stop condition."
+url: references/concurrency.md#polling-and-busy-waiting
+metadata:
+  category: cpu,network
+  impact: medium
+  confidence: low
+  concept: GreenSkill original
+rule:
+  kind: invocation_expression
+  has: {field: function, regex: '^(Thread\.Sleep|Task\.Delay|System\.Threading\.Thread\.Sleep)$'}
+  inside:
+    stopBy: end
+    field: body
+    any: [{kind: while_statement}, {kind: do_statement}]

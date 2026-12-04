@@ -1,0 +1,9 @@
+id: gs-java-regex-in-loop
+valid:
+  - |
+    class A { static final Pattern P = Pattern.compile("^[a-z]+$"); boolean m(List<String> xs) { for (String x : xs) { if (P.matcher(x).matches()) return true; } return false; } }
+invalid:
+  - |
+    class A { boolean m(List<String> xs) { for (String x : xs) { if (x.matches("^[a-z]+$")) return true; } return false; } }
+  - |
+    class A { void m(List<String> xs) { xs.forEach(x -> Pattern.compile("a").matcher(x).find()); } }

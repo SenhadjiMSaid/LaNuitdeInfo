@@ -1,0 +1,9 @@
+id: gs-cs-file-io-in-loop
+valid:
+  - |
+    class A { void M(string[] lines) { File.WriteAllLines("out.txt", lines); } }
+invalid:
+  - |
+    class A { void M(string[] lines) { foreach (var l in lines) { File.AppendAllText("log.txt", l + "\n"); } } }
+  - |
+    class A { void M(int[] ids) { foreach (var id in ids) { var cfg = File.ReadAllText("config.json"); } } }

@@ -1,0 +1,36 @@
+id: gs-cs-db-query-in-loop
+language: csharp
+severity: warning
+message: "Database query/command executed once per loop iteration (possible N+1): N round-trips and N query executions."
+note: |
+  Load the needed rows in one query before the loop (WHERE Id IN (...), Include/join, or a
+  dictionary keyed by id), or batch writes (one SaveChanges after the loop, AddRange, bulk insert,
+  table-valued parameter). Verify identical results, ordering and transaction semantics.
+url: references/database.md#n-plus-one
+metadata:
+  category: database,network
+  impact: high
+  confidence: medium
+  concept: GCI72 (creedengo, independently re-implemented)
+rule:
+  matches: cs-in-loop
+  kind: invocation_expression
+  any:
+    - has:
+        field: function
+        kind: member_access_expression
+        has:
+          field: name
+          regex: '^(ExecuteReader|ExecuteReaderAsync|ExecuteNonQuery|ExecuteNonQueryAsync|ExecuteScalar|ExecuteScalarAsync|SaveChanges|SaveChangesAsync|FromSqlRaw|FromSqlInterpolated|ExecuteSqlRaw|ExecuteSqlRawAsync|ExecuteSqlInterpolated|ExecuteSqlInterpolatedAsync|Find|FindAsync)(<.*>)?$'
+    - has:
+        field: function
+        kind: member_access_expression
+        all:
+          - has: {field: name, regex: '^(Query|QueryAsync|QueryFirst|QueryFirstAsync|QueryFirstOrDefault|QueryFirstOrDefaultAsync|QuerySingle|QuerySingleAsync|QuerySingleOrDefault|QuerySingleOrDefaultAsync|QueryMultiple|QueryMultipleAsync|Execute|ExecuteAsync)(<.*>)?$'}
+          - has: {field: expression, regex: '(?i)(conn|connection|cnx|db|database|session)$'}
+    - has:
+        field: function
+        kind: member_access_expression
+        all:
+          - has: {field: name, regex: '^(First|FirstOrDefault|Single|SingleOrDefault|Any|Count|ToList|ToArray|Where|FirstAsync|FirstOrDefaultAsync|SingleOrDefaultAsync|AnyAsync|CountAsync|ToListAsync|ToArrayAsync|Load|LoadAsync)(<.*>)?$'}
+          - has: {field: expression, regex: '(?i)^(_?(db|context|ctx|dbContext|dataContext)|this\.(db|context|_context|_db))\.'}

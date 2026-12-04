@@ -1,0 +1,18 @@
+id: gs-php-count-in-loop-condition
+language: php
+severity: info
+message: "count()/sizeof()/strlen() evaluated in a for-loop condition: recomputed on every iteration."
+note: "Compute it once in the initialiser: `for ($i = 0, $n = count($a); $i < $n; $i++)`, or use foreach."
+url: references/cpu-and-algorithms.md#loop-invariants
+metadata:
+  category: cpu
+  impact: low
+  confidence: high
+  concept: GCI3 (creedengo, independently re-implemented)
+rule:
+  kind: function_call_expression
+  has: {field: function, regex: '^(count|sizeof|strlen|mb_strlen)$'}
+  inside:
+    stopBy: end
+    kind: for_statement
+    field: condition

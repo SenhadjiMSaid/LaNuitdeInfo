@@ -1,0 +1,31 @@
+id: gs-java-string-concat-in-loop
+language: java
+severity: warning
+message: "String built with '+=' / '+' inside a loop: each iteration allocates a new String and copies all previous characters (O(n^2))."
+note: "javac does not hoist a StringBuilder out of loops. Use one StringBuilder (or StringJoiner / String.join / Collectors.joining) declared before the loop."
+url: references/cpu-and-algorithms.md#string-building-in-loops
+metadata:
+  category: cpu,memory
+  impact: high
+  confidence: high
+  concept: GreenSkill original (Java)
+rule:
+  matches: java-in-loop
+  kind: assignment_expression
+  all:
+    - has: {field: left, pattern: $S}
+    - any:
+        - regex: '^[^=]*\+='
+        - has: {field: right, kind: binary_expression, regex: '\+', any: [{has: {field: left, pattern: $S}}, {has: {field: left, kind: binary_expression, has: {field: left, pattern: $S}}}, {has: {field: left, kind: binary_expression, has: {field: left, kind: binary_expression, has: {field: left, pattern: $S}}}}]}
+    - any:
+        - has: {field: right, has: {stopBy: end, kind: string_literal}}
+        - has: {field: right, kind: string_literal}
+        - inside:
+            stopBy: end
+            any: [{kind: method_declaration}, {kind: constructor_declaration}, {kind: lambda_expression}]
+            has:
+              stopBy: end
+              kind: local_variable_declaration
+              all:
+                - has: {field: type, regex: '^(String|java\.lang\.String)$'}
+                - has: {field: declarator, has: {field: name, pattern: $S}}

@@ -1,0 +1,21 @@
+id: gs-js-polling-interval
+language: javascript
+severity: info
+message: "Network request inside setInterval: periodic polling sends requests even when nothing changed (and keeps running in background tabs)."
+note: "Prefer push (WebSocket/SSE), conditional requests (ETag/If-None-Match), longer or adaptive intervals with back-off, and pausing when document.hidden."
+url: references/network.md#polling
+metadata:
+  category: network,cpu
+  impact: medium
+  confidence: medium
+  concept: GreenSkill original
+rule:
+  kind: call_expression
+  all:
+    - has: {field: function, regex: '^(window\.)?setInterval$'}
+    - has:
+        field: arguments
+        has:
+          stopBy: end
+          kind: call_expression
+          has: {field: function, regex: '^(fetch|axios(\.\w+)?|\$\.(ajax|get|post|getJSON))$'}

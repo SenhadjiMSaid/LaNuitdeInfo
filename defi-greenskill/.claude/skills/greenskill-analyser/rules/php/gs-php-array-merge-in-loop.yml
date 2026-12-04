@@ -1,0 +1,25 @@
+id: gs-php-array-merge-in-loop
+language: php
+severity: warning
+message: "array_merge() re-assigned to its own argument inside a loop: the whole accumulated array is copied on every iteration, O(n^2)."
+note: |
+  Collect the chunks in a list and merge once after the loop: $result = array_merge(...$chunks);
+  (or append with $result[] = $x / foreach push). Mind that array_merge renumbers integer keys and
+  `+` keeps the first key: keep the original semantics.
+url: references/memory.md#accumulating-copies
+metadata:
+  category: memory
+  impact: high
+  confidence: high
+  concept: Exakat Performances/ArrayMergeInLoops (concept only)
+rule:
+  matches: php-in-loop
+  kind: assignment_expression
+  all:
+    - has: {field: left, pattern: $A}
+    - has:
+        field: right
+        kind: function_call_expression
+        all:
+          - has: {field: function, regex: '^(array_merge|array_merge_recursive|array_replace)$'}
+          - has: {field: arguments, has: {stopBy: end, pattern: $A}}

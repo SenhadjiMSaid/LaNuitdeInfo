@@ -1,0 +1,48 @@
+{
+  "schema": "greenskill.findings/1",
+  "tool": "greenskill scan.py 1.0.0",
+  "paths": [
+    "C:\\Users\\oussa\\Desktop\\greencode\\examples\\rejected-optimisation\\before"
+  ],
+  "scanner": "ast-grep.cmd",
+  "total": 1,
+  "by_category": {
+    "cpu": 1
+  },
+  "by_rule": {
+    "gs-py-list-membership-in-loop": 1
+  },
+  "files_with_findings": 1,
+  "caveat": "Static matches are hypotheses. A loop of 3 items is not a hotspot; a repeated query may be required for correctness. Validate in context and measure before claiming a gain.",
+  "findings": [
+    {
+      "id": "GS-a1e114bb",
+      "rule_id": "gs-py-list-membership-in-loop",
+      "file": "before/tags.py",
+      "start": {
+        "line": 5,
+        "column": 12
+      },
+      "end": {
+        "line": 5,
+        "column": 25
+      },
+      "language": "Python",
+      "category": [
+        "cpu"
+      ],
+      "severity": "warning",
+      "impact": "high",
+      "confidence": "medium",
+      "priority": 2.1,
+      "message": "Membership test ('in' / 'not in') against a list inside a loop: each test is a linear scan, so the loop is O(n*m).",
+      "fix_guidance": "Build a set (or dict) once before the loop: `allowed = set(allowed_list)`; lookups become O(1) on average.\nTrade-off: extra memory for the set; pointless for a handful of elements. Elements must be hashable.\nKeep the original list if its order or duplicates are used elsewhere.",
+      "reference": "references/cpu-and-algorithms.md#linear-lookups-in-loops",
+      "concept": "GreenSkill original",
+      "code": "if t not in seen:",
+      "detection": "ast-grep structural rule",
+      "status": "detected",
+      "in_test_code": false
+    }
+  ]
+}

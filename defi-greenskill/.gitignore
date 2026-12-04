@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+examples/csharp-challenge/bin/
+examples/csharp-challenge/obj/
+# GreenSkill measurement artefacts are kept for the demos (evidence) but ignored elsewhere
+.greenskill/
+!examples/*/.greenskill/

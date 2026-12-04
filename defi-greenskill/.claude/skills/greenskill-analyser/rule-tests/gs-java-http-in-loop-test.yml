@@ -1,0 +1,11 @@
+id: gs-java-http-in-loop
+valid:
+  - |
+    class A { void m() { User[] all = restTemplate.getForObject("/users", User[].class); for (User u : all) print(u); } }
+  - |
+    class A { void m(List<Path> ps) { for (Path p : ps) { map.put(p.toString(), load(p)); } } }
+invalid:
+  - |
+    class A { void m(List<Long> ids) { for (Long id : ids) { User u = restTemplate.getForObject("/users/" + id, User.class); } } }
+  - |
+    class A { void m(List<URI> us) { for (URI u : us) { var r = httpClient.send(HttpRequest.newBuilder(u).build(), BodyHandlers.ofString()); } } }

@@ -1,0 +1,31 @@
+diff --git a/orders.py b/orders.py
+index ef5b2b0..1ee83ab 100644
+--- a/orders.py
++++ b/orders.py
+@@ -1,5 +1,7 @@
+ """Order report: keep orders whose customer is active, then render a CSV-like summary."""
+ 
++import io
++
+ 
+ def load_data(n_orders: int = 60_000, n_customers: int = 6_000):
+     # Deterministic synthetic data (no randomness -> identical output on every run).
+@@ -10,14 +12,14 @@ def load_data(n_orders: int = 60_000, n_customers: int = 6_000):
+ 
+ 
+ def active_orders_report(customers, orders):
+-    active_ids = [c["id"] for c in customers if c["active"]]
+-    report = ""
++    active_ids = {c["id"] for c in customers if c["active"]}  # set: O(1) membership
++    buf = io.StringIO()  # single growing buffer: no quadratic copies, no per-line list
+     total = 0.0
+     for order in orders:
+         if order["customer_id"] in active_ids:
+-            report += f"{order['id']};{order['customer_id']};{order['amount']:.2f}\n"
++            buf.write(f"{order['id']};{order['customer_id']};{order['amount']:.2f}\n")
+             total += order["amount"]
+-    return report, round(total, 2)
++    return buf.getvalue(), round(total, 2)
+ 
+ 
+ if __name__ == "__main__":

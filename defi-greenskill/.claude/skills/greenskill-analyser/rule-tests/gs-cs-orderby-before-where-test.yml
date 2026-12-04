@@ -1,0 +1,9 @@
+id: gs-cs-orderby-before-where
+valid:
+  - |
+    class A { void M() { var r = users.Where(u => u.Active).OrderBy(u => u.Name).ToList(); } }
+invalid:
+  - |
+    class A { void M() { var r = users.OrderBy(u => u.Name).Where(u => u.Active).ToList(); } }
+  - |
+    class A { void M() { var r = users.OrderByDescending(u => u.Score).ThenBy(u => u.Name).Where(u => u.Active); } }

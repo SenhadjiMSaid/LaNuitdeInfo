@@ -1,0 +1,30 @@
+id: gs-py-http-in-loop
+language: python
+severity: warning
+message: "HTTP request issued once per loop iteration / comprehension element (N round-trips, N payloads, N server executions)."
+note: |
+  Prefer, in order: deduplicate (fetch each distinct key once), use a batch endpoint, fetch the collection
+  once before the loop, or cache with an explicit lifetime. Reuse a requests.Session / httpx.Client for
+  connection pooling. asyncio.gather / thread pools reduce latency, NOT the number of requests.
+url: references/network.md#calls-in-loops
+metadata:
+  category: network
+  impact: high
+  confidence: medium
+  concept: "Salvia challenge example"
+rule:
+  matches: py-in-loop
+  kind: call
+  any:
+    - has:
+        field: function
+        regex: '^(requests|httpx|grequests)\.(get|post|put|patch|delete|head|options|request)$'
+    - has:
+        field: function
+        regex: '^(urllib\.request\.)?urlopen$|^urllib\.request\.urlopen$|^urllib3\.request$|^(http|pool)\.request$'
+    - has:
+        field: function
+        kind: attribute
+        all:
+          - has: {field: attribute, regex: '^(get|post|put|patch|delete|head|request|fetch)$'}
+          - has: {field: object, regex: '(?i)^(self\.)?_?(session|sess|client|http|http_client|httpx_client|api|api_client|s)$'}

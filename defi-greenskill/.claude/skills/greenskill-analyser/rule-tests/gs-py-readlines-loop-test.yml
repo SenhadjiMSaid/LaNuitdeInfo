@@ -1,0 +1,14 @@
+id: gs-py-readlines-loop
+valid:
+  - |
+    with open(p) as f:
+        for line in f:
+            print(line)
+invalid:
+  - |
+    with open(p) as f:
+        for line in f.readlines():
+            print(line)
+  - |
+    for line in open(p).read().splitlines():
+        print(line)

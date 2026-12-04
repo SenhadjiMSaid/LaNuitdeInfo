@@ -1,0 +1,18 @@
+id: gs-js-innerhtml-in-loop
+language: javascript
+severity: warning
+message: "innerHTML modified inside a loop: the browser re-serialises and re-parses the whole element (and re-layouts) on every iteration."
+note: "Build the markup (or a DocumentFragment) once and assign/append a single time after the loop. Keep escaping/sanitisation identical."
+url: references/frontend.md#dom-updates-in-loops
+metadata:
+  category: cpu,frontend
+  impact: high
+  confidence: high
+  concept: GreenSkill original
+rule:
+  matches: js-in-loop
+  any:
+    - kind: augmented_assignment_expression
+      has: {field: left, regex: '\.(innerHTML|outerHTML|textContent|innerText)$'}
+    - kind: call_expression
+      has: {field: function, regex: '\.insertAdjacentHTML$'}

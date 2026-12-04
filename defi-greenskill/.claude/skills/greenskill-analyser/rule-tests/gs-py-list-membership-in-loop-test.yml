@@ -1,0 +1,44 @@
+id: gs-py-list-membership-in-loop
+valid:
+  - |
+    def f(rows, ids):
+        allowed = set(ids)
+        for r in rows:
+            if r.id in allowed:
+                pass
+  - |
+    def f(rows):
+        allowed = [1, 2, 3]
+        if 5 in allowed:
+            pass
+  - |
+    def f(rows):
+        for r in rows:
+            if "x" in r.name:
+                pass
+  - |
+    for discount in discounts:
+        if discount.type in [DiscountType.PROMOTION, DiscountType.ORDER_PROMOTION]:
+            pass
+  - |
+    def explore(g, n):
+        selected = [i for i in g if ok(i)]
+        selected.sort()
+        selected = set(selected[:n])
+        return [e for e in g.edges if e.src in selected]
+invalid:
+  - |
+    def f(rows, ids):
+        allowed = list(ids)
+        for r in rows:
+            if r.id in allowed:
+                pass
+  - |
+    def f(rows):
+        seen = []
+        for r in rows:
+            if r not in seen:
+                seen.append(r)
+  - |
+    def f(rows, xs):
+        return [r for r in rows if r.id in [x.id for x in xs]]

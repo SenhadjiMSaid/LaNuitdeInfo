@@ -1,0 +1,9 @@
+id: gs-js-json-deep-clone
+valid:
+  - |
+    const copy = structuredClone(state);
+  - |
+    const o = JSON.parse(text);
+invalid:
+  - |
+    const copy = JSON.parse(JSON.stringify(state));

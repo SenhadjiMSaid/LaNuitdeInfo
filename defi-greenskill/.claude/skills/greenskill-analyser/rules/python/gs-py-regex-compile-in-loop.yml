@@ -1,0 +1,14 @@
+id: gs-py-regex-compile-in-loop
+language: python
+severity: info
+message: "re.compile() inside a loop: the pattern is looked up/compiled again on every iteration."
+note: "Compile once at module level or before the loop. (The `re` module keeps a small cache, so the gain is moderate unless many patterns are used.)"
+url: references/cpu-and-algorithms.md#repeated-expensive-initialisation
+metadata:
+  category: cpu
+  impact: low
+  confidence: high
+  concept: GreenSkill original
+rule:
+  matches: py-in-loop
+  pattern: re.compile($$$)

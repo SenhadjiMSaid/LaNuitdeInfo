@@ -1,0 +1,16 @@
+id: gs-cs-full-collection-scan-in-loop
+valid:
+  - |
+    var byGuid = allOrders.ToDictionary(o => o.OrderGuid);
+    foreach (var row in rows) { var order = byGuid.GetValueOrDefault(row.Guid); }
+  - |
+    var role = allRoles.FirstOrDefault(r => r.Id == roleId);
+  - |
+    foreach (var o in orders) { if (activeIds.Contains(o.CustomerId)) n++; }
+invalid:
+  - |
+    foreach (var row in rows) { var order = allOrdersByGuids.FirstOrDefault(p => p.OrderGuid == row.Guid); }
+  - |
+    foreach (var key in keys) { toDelete.AddRange(allSettings.Where(x => x.Name.Equals(key, StringComparison.InvariantCultureIgnoreCase))); }
+  - |
+    var ids = names.Select(n => allStores.FirstOrDefault(s => s.Name == n)?.Id).ToList();

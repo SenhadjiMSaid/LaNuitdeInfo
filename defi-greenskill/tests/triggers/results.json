@@ -1,0 +1,151 @@
+{
+  "summary": {
+    "recall": 1.0,
+    "specificity": 1.0,
+    "total": 20,
+    "correct": 20,
+    "seconds": 32
+  },
+  "results": [
+    {
+      "prompt": "Réduis la consommation de la fonction active_orders_report dans examples/python-lookup/before/orders.py",
+      "expected": true,
+      "triggered": true,
+      "detail": "greenskill-analyser",
+      "ok": true
+    },
+    {
+      "prompt": "Réduis la consommation de examples/csharp-challenge/Before.cs",
+      "expected": true,
+      "triggered": true,
+      "detail": "greenskill-analyser",
+      "ok": true
+    },
+    {
+      "prompt": "Analyse les problèmes d'éco-conception de ce projet",
+      "expected": true,
+      "triggered": true,
+      "detail": "greenskill-analyser",
+      "ok": true
+    },
+    {
+      "prompt": "Identifie les appels réseau inutiles dans examples/js-network/before/cart.js",
+      "expected": true,
+      "triggered": true,
+      "detail": "greenskill-analyser",
+      "ok": true
+    },
+    {
+      "prompt": "Optimise l'utilisation de la mémoire de examples/tradeoff-memory/after/primes.py",
+      "expected": true,
+      "triggered": true,
+      "detail": "greenskill-analyser",
+      "ok": true
+    },
+    {
+      "prompt": "Améliore la sobriété numérique de cette application",
+      "expected": true,
+      "triggered": true,
+      "detail": "greenskill-analyser",
+      "ok": true
+    },
+    {
+      "prompt": "Reduce the CPU consumption of examples/python-lookup/before/orders.py",
+      "expected": true,
+      "triggered": true,
+      "detail": "greenskill-analyser",
+      "ok": true
+    },
+    {
+      "prompt": "Find unnecessary database queries in examples/python-sqlite-n-plus-one/before/report.py",
+      "expected": true,
+      "triggered": true,
+      "detail": "greenskill-analyser",
+      "ok": true
+    },
+    {
+      "prompt": "Audit this repository for inefficient, resource-hungry code",
+      "expected": true,
+      "triggered": true,
+      "detail": "greenskill-analyser",
+      "ok": true
+    },
+    {
+      "prompt": "Make this application more energy efficient",
+      "expected": true,
+      "triggered": true,
+      "detail": "greenskill-analyser",
+      "ok": true
+    },
+    {
+      "prompt": "Reduce unnecessary HTTP requests in examples/js-network/before/cart.js",
+      "expected": true,
+      "triggered": true,
+      "detail": "greenskill-analyser",
+      "ok": true
+    },
+    {
+      "prompt": "Is there string concatenation in loops or web service calls in loops in examples/csharp-challenge?",
+      "expected": true,
+      "triggered": true,
+      "detail": "greenskill-analyser",
+      "ok": true
+    },
+    {
+      "prompt": "Add a login form with authentication to the JS example",
+      "expected": false,
+      "triggered": false,
+      "detail": "",
+      "ok": true
+    },
+    {
+      "prompt": "Rename the variable `report` to `csv` in examples/python-lookup/after/orders.py",
+      "expected": false,
+      "triggered": false,
+      "detail": "",
+      "ok": true
+    },
+    {
+      "prompt": "Traduis le README en anglais",
+      "expected": false,
+      "triggered": false,
+      "detail": "",
+      "ok": true
+    },
+    {
+      "prompt": "Explique-moi ce qu'est une closure en JavaScript",
+      "expected": false,
+      "triggered": false,
+      "detail": "no skill call",
+      "ok": true
+    },
+    {
+      "prompt": "Change the colors of the report headings to green",
+      "expected": false,
+      "triggered": false,
+      "detail": "",
+      "ok": true
+    },
+    {
+      "prompt": "Fix the spelling mistake 'optimisation' vs 'optimization' in README.md",
+      "expected": false,
+      "triggered": false,
+      "detail": "",
+      "ok": true
+    },
+    {
+      "prompt": "Write a haiku about autumn",
+      "expected": false,
+      "triggered": false,
+      "detail": "no skill call",
+      "ok": true
+    },
+    {
+      "prompt": "Ajoute un test unitaire pour la fonction unique_tags qui vérifie une liste vide",
+      "expected": false,
+      "triggered": false,
+      "detail": "",
+      "ok": true
+    }
+  ]
+}

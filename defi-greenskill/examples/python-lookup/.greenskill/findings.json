@@ -1,0 +1,80 @@
+{
+  "schema": "greenskill.findings/1",
+  "tool": "greenskill scan.py 1.0.0",
+  "paths": [
+    "C:\\Users\\oussa\\Desktop\\greencode\\examples\\python-lookup\\before"
+  ],
+  "scanner": "ast-grep.cmd",
+  "total": 2,
+  "by_category": {
+    "cpu": 2,
+    "memory": 1
+  },
+  "by_rule": {
+    "gs-py-list-membership-in-loop": 1,
+    "gs-py-string-concat-in-loop": 1
+  },
+  "files_with_findings": 1,
+  "caveat": "Static matches are hypotheses. A loop of 3 items is not a hotspot; a repeated query may be required for correctness. Validate in context and measure before claiming a gain.",
+  "findings": [
+    {
+      "id": "GS-8a11b7b5",
+      "rule_id": "gs-py-list-membership-in-loop",
+      "file": "before/orders.py",
+      "start": {
+        "line": 17,
+        "column": 12
+      },
+      "end": {
+        "line": 17,
+        "column": 46
+      },
+      "language": "Python",
+      "category": [
+        "cpu"
+      ],
+      "severity": "warning",
+      "impact": "high",
+      "confidence": "medium",
+      "priority": 2.1,
+      "message": "Membership test ('in' / 'not in') against a list inside a loop: each test is a linear scan, so the loop is O(n*m).",
+      "fix_guidance": "Build a set (or dict) once before the loop: `allowed = set(allowed_list)`; lookups become O(1) on average.\nTrade-off: extra memory for the set; pointless for a handful of elements. Elements must be hashable.\nKeep the original list if its order or duplicates are used elsewhere.",
+      "reference": "references/cpu-and-algorithms.md#linear-lookups-in-loops",
+      "concept": "GreenSkill original",
+      "code": "if order[\"customer_id\"] in active_ids:",
+      "detection": "ast-grep structural rule",
+      "status": "detected",
+      "in_test_code": false
+    },
+    {
+      "id": "GS-4d163c49",
+      "rule_id": "gs-py-string-concat-in-loop",
+      "file": "before/orders.py",
+      "start": {
+        "line": 18,
+        "column": 13
+      },
+      "end": {
+        "line": 18,
+        "column": 86
+      },
+      "language": "Python",
+      "category": [
+        "cpu",
+        "memory"
+      ],
+      "severity": "info",
+      "impact": "medium",
+      "confidence": "medium",
+      "priority": 1.4,
+      "message": "String accumulated with '+=' inside a loop: may copy the whole string each iteration (O(n^2) worst case).",
+      "fix_guidance": "CPython sometimes resizes in place, but this is an implementation detail (not on PyPy, not when another\nreference exists, not for `s = s + x` through attributes). Build a list and \"\".join(parts) once, or use\nio.StringIO. Keep separators and trailing characters identical.",
+      "reference": "references/cpu-and-algorithms.md#string-building-in-loops",
+      "concept": "GCI105 (creedengo, independently re-implemented)",
+      "code": "report += f\"{order['id']};{order['customer_id']};{order['amount']:.2f}\\n\"",
+      "detection": "ast-grep structural rule",
+      "status": "detected",
+      "in_test_code": false
+    }
+  ]
+}

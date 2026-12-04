@@ -1,0 +1,19 @@
+id: gs-cs-file-io-in-loop
+language: csharp
+severity: warning
+message: "Whole-file read/write helper called inside a loop: the file is reopened (and often fully re-read or re-flushed) every iteration."
+note: |
+  Read the file once before the loop, or open one StreamWriter/FileStream outside the loop and write
+  through it (buffered). If each iteration genuinely targets a different file this may be fine.
+url: references/disk-io.md#reopening-files-in-loops
+metadata:
+  category: disk-io
+  impact: medium
+  confidence: medium
+  concept: GreenSkill original
+rule:
+  matches: cs-in-loop
+  kind: invocation_expression
+  has:
+    field: function
+    regex: '^(System\.IO\.)?File\.(ReadAllText|ReadAllTextAsync|ReadAllLines|ReadAllLinesAsync|ReadAllBytes|ReadAllBytesAsync|WriteAllText|WriteAllTextAsync|WriteAllLines|WriteAllLinesAsync|WriteAllBytes|WriteAllBytesAsync|AppendAllText|AppendAllTextAsync|AppendAllLines|AppendAllLinesAsync|ReadLines)$'

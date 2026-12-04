@@ -1,0 +1,11 @@
+id: gs-py-materialized-reduction
+valid:
+  - |
+    ok = any(x > 0 for x in xs)
+  - |
+    s = sum(xs)
+invalid:
+  - |
+    ok = any([x > 0 for x in xs])
+  - |
+    total = sum([o.price for o in orders])

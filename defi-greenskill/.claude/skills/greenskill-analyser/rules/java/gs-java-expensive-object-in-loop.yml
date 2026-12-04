@@ -1,0 +1,18 @@
+id: gs-java-expensive-object-in-loop
+language: java
+severity: info
+message: "Expensive reusable object created on every loop iteration (ObjectMapper, Gson, HttpClient, DocumentBuilderFactory, Random...)."
+note: "Create it once (static final field or before the loop) and reuse it; ObjectMapper and HttpClient are thread-safe once configured. SimpleDateFormat is not thread-safe: prefer DateTimeFormatter."
+url: references/cpu-and-algorithms.md#repeated-expensive-initialisation
+metadata:
+  category: cpu,memory
+  impact: medium
+  confidence: high
+  concept: GreenSkill original (Java)
+rule:
+  matches: java-in-loop
+  any:
+    - kind: object_creation_expression
+      has: {field: type, regex: '^(ObjectMapper|Gson|GsonBuilder|SimpleDateFormat|Random|SecureRandom|XmlMapper|JAXBContext)$'}
+    - kind: method_invocation
+      regex: '^(HttpClient\.newHttpClient|HttpClient\.newBuilder|DocumentBuilderFactory\.newInstance|JAXBContext\.newInstance|MessageDigest\.getInstance|Cipher\.getInstance)'

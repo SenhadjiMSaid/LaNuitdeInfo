@@ -1,0 +1,21 @@
+id: gs-cs-linq-count-in-loop-condition
+language: csharp
+severity: warning
+message: "LINQ Count()/ToList()/ToArray() evaluated in a for-loop condition: the sequence is re-enumerated on every iteration (O(n^2))."
+note: "Evaluate it once before the loop (`var n = items.Count();`) or use the Count/Length property of a materialised collection."
+url: references/cpu-and-algorithms.md#loop-invariants
+metadata:
+  category: cpu
+  impact: medium
+  confidence: high
+  concept: GCI69 (creedengo, independently re-implemented)
+rule:
+  kind: invocation_expression
+  has:
+    field: function
+    kind: member_access_expression
+    has: {field: name, regex: '^(Count|ToList|ToArray|LongCount)(<.*>)?$'}
+  inside:
+    stopBy: end
+    field: condition
+    kind: for_statement

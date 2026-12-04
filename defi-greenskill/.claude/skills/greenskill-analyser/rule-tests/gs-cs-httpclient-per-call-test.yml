@@ -1,0 +1,13 @@
+id: gs-cs-httpclient-per-call
+valid:
+  - |
+    class A { private static readonly HttpClient Http = new HttpClient(); }
+  - |
+    class A { private readonly HttpClient _http; public A() { _http = new HttpClient(); } }
+  - |
+    class P { void M() { builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("x") }); } }
+invalid:
+  - |
+    class A { async Task<string> Get(string u) { using var c = new HttpClient(); return await c.GetStringAsync(u); } }
+  - |
+    class A { string Get(string u) { using (var c = new System.Net.Http.HttpClient()) { return c.GetStringAsync(u).Result; } } }

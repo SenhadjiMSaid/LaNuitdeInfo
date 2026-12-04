@@ -1,0 +1,26 @@
+id: gs-cs-httpclient-per-call
+language: csharp
+severity: warning
+message: "New HttpClient created inside a method: each instance opens new connections (DNS + TCP + TLS handshakes) and can exhaust sockets."
+note: |
+  Reuse one HttpClient (static/singleton field) or inject IHttpClientFactory / a typed client so
+  connections are pooled. Keep timeouts, base address and default headers equivalent.
+url: references/network.md#connection-reuse
+metadata:
+  category: network
+  impact: medium
+  confidence: high
+  concept: Microsoft HttpClient guidelines
+rule:
+  kind: object_creation_expression
+  has: {field: type, regex: '^(System\.Net\.Http\.)?HttpClient$'}
+  inside:
+    stopBy: end
+    any: [{kind: method_declaration}, {kind: local_function_statement}, {kind: lambda_expression}, {kind: accessor_declaration}]
+  not:
+    any:
+      - inside: {stopBy: end, kind: constructor_declaration}
+      - inside:
+          stopBy: end
+          kind: invocation_expression
+          has: {field: function, regex: '\.(AddScoped|AddSingleton|AddTransient|AddHttpClient|TryAddScoped|TryAddSingleton|TryAddTransient)(<.*>)?$'}

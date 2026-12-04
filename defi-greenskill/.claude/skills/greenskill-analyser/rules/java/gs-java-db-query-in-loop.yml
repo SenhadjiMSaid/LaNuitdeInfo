@@ -1,0 +1,19 @@
+id: gs-java-db-query-in-loop
+language: java
+severity: warning
+message: "Database query/command executed once per loop iteration (possible N+1)."
+note: "Load rows in one query (IN clause, JOIN FETCH, findAllById), batch writes (addBatch/executeBatch, saveAll), then index in a Map. Check ordering and transaction semantics."
+url: references/database.md#n-plus-one
+metadata:
+  category: database,network
+  impact: high
+  confidence: medium
+  concept: GCI72 / GCI1 (creedengo, independently re-implemented)
+rule:
+  matches: java-in-loop
+  kind: method_invocation
+  any:
+    - has: {field: name, regex: '^(executeQuery|executeUpdate|executeLargeUpdate|createQuery|createNativeQuery|getSingleResult|getResultList|queryForObject|queryForList|queryForMap|update)$'}
+    - all:
+        - has: {field: name, regex: '^(find\w*|get\w*ById|save|saveAndFlush|delete\w*|exists\w*|count\w*|persist|merge)$'}
+        - has: {field: object, regex: '(?i)(repo|repository|dao|em|entityManager|session|jdbcTemplate|mapper)$'}

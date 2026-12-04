@@ -1,0 +1,8 @@
+id: gs-py-pandas-iterrows
+valid:
+  - |
+    df["total"] = df["price"] * df["qty"]
+invalid:
+  - |
+    for i, row in df.iterrows():
+        total += row["price"] * row["qty"]

@@ -1,0 +1,19 @@
+id: gs-py-file-append-in-loop
+language: python
+severity: warning
+message: "File opened inside a loop (append/write mode): one open/close (and flush) system-call round per iteration."
+note: "Open the file once before the loop and write through the same handle (buffered), or collect lines and use writelines() once."
+url: references/disk-io.md#reopening-files-in-loops
+metadata:
+  category: disk-io
+  impact: medium
+  confidence: medium
+  concept: GreenSkill original
+rule:
+  matches: py-in-loop
+  kind: call
+  all:
+    - has: {field: function, regex: '^(open|io\.open|codecs\.open)$'}
+    - has:
+        field: arguments
+        has: {kind: string, regex: '^[rbuRBU]*[''"][rwbt+]*a[bt+]*[''"]$'}

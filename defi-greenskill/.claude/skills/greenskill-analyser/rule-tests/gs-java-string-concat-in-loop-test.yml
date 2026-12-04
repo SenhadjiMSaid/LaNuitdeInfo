@@ -1,0 +1,13 @@
+id: gs-java-string-concat-in-loop
+valid:
+  - |
+    class A { int m(int[] xs) { int t = 0; for (int x : xs) { t += x; } return t; } }
+  - |
+    class A { String m(List<String> xs) { StringBuilder sb = new StringBuilder(); for (String x : xs) { sb.append(x); } return sb.toString(); } }
+invalid:
+  - |
+    class A { String m(List<User> us) { String s = ""; for (User u : us) { s += u.getName(); } return s; } }
+  - |
+    class A { String m(int n) { String s = init(); for (int i = 0; i < n; i++) { s = s + i + ","; } return s; } }
+  - |
+    class A { void m(List<String> xs) { while (it.hasNext()) { out += "x"; } } }

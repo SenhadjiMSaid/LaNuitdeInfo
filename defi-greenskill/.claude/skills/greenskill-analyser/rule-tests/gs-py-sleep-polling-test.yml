@@ -1,0 +1,16 @@
+id: gs-py-sleep-polling
+valid:
+  - |
+    time.sleep(1)
+  - |
+    for i in range(3):
+        time.sleep(1)
+invalid:
+  - |
+    while not done():
+        time.sleep(0.5)
+  - |
+    async def f():
+        while True:
+            await poll()
+            await asyncio.sleep(1)

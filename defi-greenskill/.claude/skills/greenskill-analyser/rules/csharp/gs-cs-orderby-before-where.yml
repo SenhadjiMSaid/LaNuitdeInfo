@@ -1,0 +1,25 @@
+id: gs-cs-orderby-before-where
+language: csharp
+severity: warning
+message: "OrderBy before Where: the whole sequence is sorted before being filtered (O(n log n) over discarded items)."
+note: "Filter first, then sort: `.Where(...).OrderBy(...)`. Same result for pure predicates, fewer comparisons and less memory."
+url: references/cpu-and-algorithms.md#filter-before-sort
+metadata:
+  category: cpu,memory
+  impact: medium
+  confidence: high
+  concept: GCI91 (creedengo, independently re-implemented)
+rule:
+  kind: invocation_expression
+  has:
+    field: function
+    kind: member_access_expression
+    all:
+      - has: {field: name, regex: '^Where$'}
+      - has:
+          field: expression
+          kind: invocation_expression
+          has:
+            field: function
+            kind: member_access_expression
+            has: {field: name, regex: '^(OrderBy|OrderByDescending|ThenBy|ThenByDescending)(<.*>)?$'}

@@ -1,0 +1,24 @@
+id: gs-php-array-merge-in-loop
+valid:
+  - |
+    <?php
+    $chunks = [];
+    foreach ($pages as $p) { $chunks[] = fetchItems($p); }
+    $all = array_merge(...$chunks);
+  - |
+    <?php
+    $config = array_merge($defaults, $options);
+  - |
+    <?php
+    foreach ($rows as $r) { $line = array_merge($base, $r); emit($line); }
+invalid:
+  - |
+    <?php
+    $all = [];
+    foreach ($pages as $p) { $all = array_merge($all, fetchItems($p)); }
+  - |
+    <?php
+    for ($i = 0; $i < $n; $i++) { $this->items = array_merge($this->items, [$i]); }
+  - |
+    <?php
+    while ($row = next_row()) { $acc = array_merge_recursive($acc, $row); }

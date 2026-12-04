@@ -1,0 +1,9 @@
+id: gs-cs-linq-count-in-loop-condition
+valid:
+  - |
+    class A { void M() { var n = items.Count(); for (int i = 0; i < n; i++) { Use(i); } } }
+  - |
+    class A { void M() { for (int i = 0; i < list.Count; i++) { Use(i); } } }
+invalid:
+  - |
+    class A { void M() { for (int i = 0; i < items.Where(x => x.Ok).Count(); i++) { Use(i); } } }

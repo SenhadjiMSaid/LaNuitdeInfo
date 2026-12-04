@@ -1,0 +1,15 @@
+id: gs-php-db-query-in-loop
+valid:
+  - |
+    <?php $rows = $pdo->query("SELECT * FROM u WHERE id IN (1,2,3)")->fetchAll(); foreach ($rows as $r) { echo $r['name']; }
+  - |
+    <?php foreach ($tables as $t) { Schema::table($t, function ($b) { $b->index('x'); }); }
+  - |
+    <?php while ($x) { throw_if($y, BusyException::create()); }
+invalid:
+  - |
+    <?php foreach ($ids as $id) { $r = $pdo->query("SELECT * FROM u WHERE id = $id"); }
+  - |
+    <?php foreach ($posts as $p) { $a = User::find($p->user_id); }
+  - |
+    <?php for ($i = 0; $i < 10; $i++) { mysqli_query($cnx, "INSERT INTO t VALUES ($i)"); }

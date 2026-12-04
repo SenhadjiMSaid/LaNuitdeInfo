@@ -8,3 +8,10 @@ env/
 *.log
 .pytest_cache/
 .coverage
+
+# Local notes and raw material: never pushed
+.vscode/
+HANDOFF.md
+defi-greenskill/chatgpt.txt
+defi-greenskill/gemini.txt
+*.mp4

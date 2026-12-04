@@ -1,0 +1,12 @@
+id: gs-js-full-collection-scan-in-loop
+valid:
+  - |
+    const byId = new Map(allMembers.map(m => [m.id, m]));
+    const rows = events.map(e => byId.get(e.memberId));
+  - |
+    const first = allMembers.find(m => m.id === id);
+invalid:
+  - |
+    const rows = events.map(e => allMembers.find(m => m.id === e.memberId));
+  - |
+    for (const p of posts) { if (allTags.some(t => t.postId === p.id)) tagged++; }

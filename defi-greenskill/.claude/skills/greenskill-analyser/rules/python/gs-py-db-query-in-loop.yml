@@ -1,0 +1,27 @@
+id: gs-py-db-query-in-loop
+language: python
+severity: warning
+message: "Database query executed once per loop iteration (possible N+1): N round-trips and N query plans."
+note: |
+  Fetch all needed rows in one query (WHERE id IN (...), JOIN, select_related/prefetch_related,
+  selectinload/joinedload) and index them in a dict; batch writes with executemany / bulk_create /
+  bulk_update / session.add_all + one commit. Check ordering, missing keys and transaction semantics.
+url: references/database.md#n-plus-one
+metadata:
+  category: database,network
+  impact: high
+  confidence: medium
+  concept: GCI72 (creedengo, independently re-implemented)
+rule:
+  matches: py-in-loop
+  kind: call
+  has:
+    field: function
+    kind: attribute
+    any:
+      - all:
+          - has: {field: attribute, regex: '^(execute|executescript|scalar|scalars|query|get|filter|filter_by|first|one|one_or_none|exists|count|create|save|delete|update|refresh|commit)$'}
+          - has: {field: object, regex: '(?i)(^|\.)(_?(cur|cursor|conn|connection|con|db|session|sess|engine)|query)$'}
+      - all:
+          - has: {field: attribute, regex: '^(get|filter|exclude|create|get_or_create|update_or_create|count|exists|first|last|all|values|values_list)$'}
+          - has: {field: object, regex: '\.objects$'}

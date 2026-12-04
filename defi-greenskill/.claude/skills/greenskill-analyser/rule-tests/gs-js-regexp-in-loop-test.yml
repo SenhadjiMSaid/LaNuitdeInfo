@@ -1,0 +1,7 @@
+id: gs-js-regexp-in-loop
+valid:
+  - |
+    const re = new RegExp("^a+$"); for (const s of xs) re.test(s);
+invalid:
+  - |
+    for (const s of xs) { if (new RegExp("^a+$").test(s)) n++; }

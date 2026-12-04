@@ -1,0 +1,13 @@
+id: gs-py-pandas-iterrows
+language: python
+severity: warning
+message: "DataFrame.iterrows(): builds one Series object per row; typically 10-100x slower than vectorised operations."
+note: "Use vectorised column operations, .loc with boolean masks, merge/groupby, or at least itertuples(). Check dtype preservation (iterrows upcasts)."
+url: references/cpu-and-algorithms.md#vectorise-dataframes
+metadata:
+  category: cpu,memory
+  impact: high
+  confidence: high
+  concept: GreenSkill original
+rule:
+  pattern: $DF.iterrows()

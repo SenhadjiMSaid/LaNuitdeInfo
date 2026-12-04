@@ -1,0 +1,28 @@
+id: gs-py-http-in-loop
+valid:
+  - |
+    def f(ids):
+        users = requests.get("/users", params={"ids": ",".join(ids)}).json()
+        for u in users:
+            print(u)
+  - |
+    def f(rows, cache):
+        for r in rows:
+            v = cache.get(r)
+invalid:
+  - |
+    def f(ids):
+        for i in ids:
+            r = requests.get(f"https://api/x/{i}")
+  - |
+    def f(ids):
+        return [session.get(f"/u/{i}").json() for i in ids]
+  - |
+    async def f(ids):
+        async with httpx.AsyncClient() as client:
+            for i in ids:
+                await client.get(f"/u/{i}")
+  - |
+    def f(urls):
+        for u in urls:
+            data = urlopen(u).read()

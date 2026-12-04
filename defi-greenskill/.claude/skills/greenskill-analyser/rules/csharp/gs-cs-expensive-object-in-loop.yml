@@ -1,0 +1,17 @@
+id: gs-cs-expensive-object-in-loop
+language: csharp
+severity: info
+message: "Expensive, reusable object created on every loop iteration (serializer options, serializers, Random, crypto/hash providers)."
+note: |
+  Create it once before the loop (or cache it in a static readonly field when thread-safe) and reuse it.
+  JsonSerializerOptions caches reflection metadata per instance: recreating it throws that cache away.
+url: references/cpu-and-algorithms.md#repeated-expensive-initialisation
+metadata:
+  category: cpu,memory
+  impact: medium
+  confidence: high
+  concept: CA1869
+rule:
+  matches: cs-in-loop
+  kind: object_creation_expression
+  has: {field: type, regex: '^(JsonSerializerOptions|XmlSerializer|DataContractSerializer|DataContractJsonSerializer|Random|SHA256Managed|SHA1Managed|MD5CryptoServiceProvider|JsonSerializer)$'}

@@ -1,0 +1,19 @@
+id: gs-js-linear-search-in-loop
+valid:
+  - |
+    const allowed = new Set(ids); const r = rows.filter(r => allowed.has(r.id));
+  - |
+    for (const w of words) { if (title.includes(w)) count++; }
+  - |
+    if (ids.includes(5)) go();
+  - |
+    const r = names.filter(n => !['a', 'b'].includes(n));
+  - |
+    const kept = paths.filter(p => !APP_OAUTH_MOUNTED_PATHS.includes(p));
+invalid:
+  - |
+    const r = rows.filter(r => allowedIds.includes(r.id));
+  - |
+    for (const o of orders) { const c = customers.find(c => c.id === o.customerId); }
+  - |
+    for (let i = 0; i < a.length; i++) { if (b.indexOf(a[i]) !== -1) n++; }

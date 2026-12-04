@@ -1,0 +1,7 @@
+id: gs-php-count-in-loop-condition
+valid:
+  - |
+    <?php for ($i = 0, $n = count($a); $i < $n; $i++) { echo $a[$i]; }
+invalid:
+  - |
+    <?php for ($i = 0; $i < count($a); $i++) { echo $a[$i]; }

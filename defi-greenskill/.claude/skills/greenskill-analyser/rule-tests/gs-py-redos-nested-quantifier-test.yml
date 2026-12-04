@@ -1,0 +1,15 @@
+id: gs-py-redos-nested-quantifier
+valid:
+  - |
+    FIXED = re.compile(r"^(?:\w+(?:\s\w+)*\s?)?$")
+  - |
+    PAT = re.compile(r"^(\d+,)*\d+$")
+  - |
+    re.sub(r"\s+", " ", text)
+  - |
+    label = "(a+)+"
+invalid:
+  - |
+    PAT = re.compile(r"^(a+)+$")
+  - |
+    if re.match(r"^(\w+\s?)*$", value): ok()

@@ -1,0 +1,29 @@
+# Matches a node that executes once per iteration: inside the BODY of a C# loop
+# (not its header), or inside a lambda passed to an iterating LINQ/Parallel method.
+id: cs-in-loop
+language: csharp
+rule:
+  any:
+    - inside:
+        stopBy: end
+        field: body
+        any:
+          - kind: for_statement
+          - kind: foreach_statement
+          - kind: while_statement
+          - kind: do_statement
+    - inside:
+        stopBy: end
+        kind: lambda_expression
+        inside:
+          kind: argument
+          inside:
+            kind: argument_list
+            inside:
+              kind: invocation_expression
+              has:
+                field: function
+                kind: member_access_expression
+                has:
+                  field: name
+                  regex: '^(ForEach|ForEachAsync|Select|SelectMany|Where|Any|All|Sum|Aggregate|ToDictionary|ToLookup|GroupBy|OrderBy|Max|Min|Count)$'

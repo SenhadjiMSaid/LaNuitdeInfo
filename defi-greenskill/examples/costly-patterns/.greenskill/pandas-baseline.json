@@ -1,0 +1,266 @@
+{
+  "schema": "greenskill.measurement/1",
+  "tool": "greenskill measure.py 1.0.0",
+  "label": "pandas-baseline",
+  "command": [
+    "D:\\Anaconda3\\python.exe",
+    "pandas_grow.py"
+  ],
+  "shell": false,
+  "cwd": "C:\\Users\\oussa\\Desktop\\greencode\\examples\\costly-patterns",
+  "runs": 5,
+  "warmup": 1,
+  "timestamp": "2026-12-04T05:03:56+0100",
+  "environment": {
+    "os": "Windows",
+    "os_release": "11",
+    "machine": "AMD64",
+    "python": "3.13.5",
+    "cpu_count": 16,
+    "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "total_memory_mb": 16085,
+    "cpu_freq_mhz": 2301,
+    "on_battery": false
+  },
+  "exit_codes": [
+    0
+  ],
+  "stdout": {
+    "sha256": [
+      "78f431f6b70672d09afaabf5f796e9a7a5c42f648cd1c53f4417f9ebc1a6939c"
+    ],
+    "deterministic": true,
+    "bytes": 63,
+    "head": "3000 150015.0 449185.0 ['int64', 'int64', 'float64', 'int64']\r\n"
+  },
+  "tree_accounting": true,
+  "metrics": {
+    "wall_time_s": {
+      "unit": "s",
+      "provenance": "measured",
+      "method": "time.perf_counter around the whole process lifetime (includes startup)",
+      "values": [
+        1.955370399999083,
+        1.693806700001005,
+        1.6841105999992578,
+        1.7994338999997126,
+        1.6024554999967222
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1.693806700001005,
+        "mean": 1.7470354199991562,
+        "stdev": 0.13587241025177813,
+        "min": 1.6024554999967222,
+        "max": 1.955370399999083,
+        "iqr": 0.11532330000045476,
+        "cv": 0.07777312852182684
+      }
+    },
+    "cpu_user_s": {
+      "unit": "s",
+      "provenance": "measured",
+      "method": "OS accounting: user-mode CPU time of the process tree",
+      "values": [
+        1.546875,
+        1.1875,
+        1.203125,
+        1.296875,
+        1.078125
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1.203125,
+        "mean": 1.2625,
+        "stdev": 0.176914748183977,
+        "min": 1.078125,
+        "max": 1.546875,
+        "iqr": 0.109375,
+        "cv": 0.1401304936110709
+      }
+    },
+    "cpu_system_s": {
+      "unit": "s",
+      "provenance": "measured",
+      "method": "OS accounting: kernel-mode CPU time of the process tree",
+      "values": [
+        0.265625,
+        0.34375,
+        0.296875,
+        0.3125,
+        0.4375
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.3125,
+        "mean": 0.33125,
+        "stdev": 0.06573651239988322,
+        "min": 0.265625,
+        "max": 0.4375,
+        "iqr": 0.046875,
+        "cv": 0.19844984875436444
+      }
+    },
+    "cpu_total_s": {
+      "unit": "s",
+      "provenance": "measured",
+      "method": "cpu_user_s + cpu_system_s",
+      "values": [
+        1.8125,
+        1.53125,
+        1.5,
+        1.609375,
+        1.515625
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1.53125,
+        "mean": 1.59375,
+        "stdev": 0.129319885603491,
+        "min": 1.5,
+        "max": 1.8125,
+        "iqr": 0.09375,
+        "cv": 0.08114188900611201
+      }
+    },
+    "peak_rss_mb": {
+      "unit": "MiB",
+      "provenance": "measured",
+      "method": "Windows PeakWorkingSetSize of the root process (exact; children not included - see peak_tree_commit_mb)",
+      "values": [
+        84.1328125,
+        83.63671875,
+        83.7578125,
+        83.71875,
+        84.0234375
+      ],
+      "stats": {
+        "n": 5,
+        "median": 83.7578125,
+        "mean": 83.85390625,
+        "stdev": 0.2128386547804463,
+        "min": 83.63671875,
+        "max": 84.1328125,
+        "iqr": 0.3046875,
+        "cv": 0.0025382079893319976
+      }
+    },
+    "peak_tree_commit_mb": {
+      "unit": "MiB",
+      "provenance": "measured",
+      "method": "Windows Job Object PeakJobMemoryUsed (private committed memory of the whole tree)",
+      "values": [
+        538.08203125,
+        537.51953125,
+        537.69140625,
+        537.65234375,
+        537.85546875
+      ],
+      "stats": {
+        "n": 5,
+        "median": 537.69140625,
+        "mean": 537.76015625,
+        "stdev": 0.21618191214952512,
+        "min": 537.51953125,
+        "max": 538.08203125,
+        "iqr": 0.203125,
+        "cv": 0.0004020043315537569
+      }
+    },
+    "io_read_ops": {
+      "unit": "ops",
+      "provenance": "measured",
+      "method": "Windows Job Object I/O counters for the tree (files, pipes, devices; includes OS cache hits - not physical disk)",
+      "values": [
+        1000,
+        1000,
+        999,
+        999,
+        999
+      ],
+      "stats": {
+        "n": 5,
+        "median": 999,
+        "mean": 999.4,
+        "stdev": 0.5477225575051661,
+        "min": 999,
+        "max": 1000,
+        "iqr": 1.0,
+        "cv": 0.0005480513883381689
+      }
+    },
+    "io_write_ops": {
+      "unit": "ops",
+      "provenance": "measured",
+      "method": "Windows Job Object I/O counters for the tree (files, pipes, devices; includes OS cache hits - not physical disk)",
+      "values": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "stats": {
+        "n": 5,
+        "median": 2,
+        "mean": 2.0,
+        "stdev": 0.0,
+        "min": 2,
+        "max": 2,
+        "iqr": 0.0,
+        "cv": 0.0
+      }
+    },
+    "io_read_mb": {
+      "unit": "MiB",
+      "provenance": "measured",
+      "method": "Windows Job Object I/O counters for the tree (files, pipes, devices; includes OS cache hits - not physical disk)",
+      "values": [
+        12.4412260055542,
+        12.4412260055542,
+        12.396233558654785,
+        12.396233558654785,
+        12.396233558654785
+      ],
+      "stats": {
+        "n": 5,
+        "median": 12.396233558654785,
+        "mean": 12.41423053741455,
+        "stdev": 0.024643378084162452,
+        "min": 12.396233558654785,
+        "max": 12.4412260055542,
+        "iqr": 0.04499244689941406,
+        "cv": 0.0019850910622201804
+      }
+    },
+    "io_write_mb": {
+      "unit": "MiB",
+      "provenance": "measured",
+      "method": "Windows Job Object I/O counters for the tree (files, pipes, devices; includes OS cache hits - not physical disk)",
+      "values": [
+        0.0005016326904296875,
+        0.0005016326904296875,
+        0.0005016326904296875,
+        0.0005016326904296875,
+        0.0005016326904296875
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.0005016326904296875,
+        "mean": 0.0005016326904296875,
+        "stdev": 0.0,
+        "min": 0.0005016326904296875,
+        "max": 0.0005016326904296875,
+        "iqr": 0.0,
+        "cv": 0.0
+      }
+    }
+  },
+  "unavailable": {
+    "energy_pkg_j": "no readable RAPL counter (Linux /sys/class/powercap); energy is NOT estimated from time - use an external meter or CodeCarbon if energy figures are required"
+  },
+  "notes": [
+    "wall_time_s includes interpreter/runtime start-up; make the workload long enough (>= ~0.5 s) for code changes to dominate.",
+    "Faster is not automatically greener: compare CPU time, memory and I/O, not only wall time."
+  ]
+}

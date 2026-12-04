@@ -1,0 +1,22 @@
+id: java-in-loop
+language: java
+rule:
+  any:
+    - inside:
+        stopBy: end
+        field: body
+        any:
+          - kind: for_statement
+          - kind: enhanced_for_statement
+          - kind: while_statement
+          - kind: do_statement
+    - inside:
+        stopBy: end
+        kind: lambda_expression
+        inside:
+          kind: argument_list
+          inside:
+            kind: method_invocation
+            has:
+              field: name
+              regex: '^(forEach|map|flatMap|filter|peek|anyMatch|allMatch|noneMatch|reduce|collect|mapToInt|mapToObj|forEachOrdered)$'

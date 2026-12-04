@@ -1,0 +1,17 @@
+id: gs-cs-regex-ctor-in-loop
+language: csharp
+severity: warning
+message: "new Regex(...) inside a loop: the pattern is parsed (and possibly compiled) on every iteration."
+note: |
+  Hoist the Regex into a static readonly field (RegexOptions.Compiled for hot paths) or use the
+  [GeneratedRegex] source generator (.NET 7+). Static Regex.IsMatch/Match use a small internal cache.
+url: references/cpu-and-algorithms.md#repeated-expensive-initialisation
+metadata:
+  category: cpu
+  impact: medium
+  confidence: high
+  concept: CA1869-style hoisting
+rule:
+  matches: cs-in-loop
+  kind: object_creation_expression
+  has: {field: type, regex: '^(System\.Text\.RegularExpressions\.)?Regex$'}

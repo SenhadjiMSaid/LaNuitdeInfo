@@ -1,0 +1,15 @@
+id: gs-php-linear-search-in-loop
+language: php
+severity: warning
+message: "in_array()/array_search() inside a loop: each call scans the array linearly, O(n*m) overall."
+note: "Build a lookup once with array_flip($values) (or keys of an associative array) and use isset($lookup[$x]): O(1) average. Mind strict vs loose comparison semantics."
+url: references/cpu-and-algorithms.md#linear-lookups-in-loops
+metadata:
+  category: cpu
+  impact: high
+  confidence: medium
+  concept: GreenSkill original (PHP)
+rule:
+  matches: php-in-loop
+  kind: function_call_expression
+  has: {field: function, regex: '^(in_array|array_search|array_keys)$'}

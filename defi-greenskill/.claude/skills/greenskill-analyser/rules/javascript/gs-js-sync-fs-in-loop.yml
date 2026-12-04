@@ -1,0 +1,15 @@
+id: gs-js-sync-fs-in-loop
+language: javascript
+severity: warning
+message: "Synchronous whole-file fs call inside a loop: reopens (and re-reads or re-flushes) the file every iteration while blocking the event loop."
+note: "Read once before the loop, or open one write stream (fs.createWriteStream) and write through it; collect lines and write once."
+url: references/disk-io.md#reopening-files-in-loops
+metadata:
+  category: disk-io,cpu
+  impact: medium
+  confidence: medium
+  concept: GreenSkill original
+rule:
+  matches: js-in-loop
+  kind: call_expression
+  has: {field: function, regex: '^(fs\.|fsp\.|fs\.promises\.)?(readFileSync|writeFileSync|appendFileSync|readFile|writeFile|appendFile)$'}

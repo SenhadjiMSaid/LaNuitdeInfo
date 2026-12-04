@@ -1,0 +1,17 @@
+id: gs-cs-http-in-loop
+valid:
+  - |
+    class A { async Task M() { var all = await client.GetFromJsonAsync<User[]>("/users"); foreach (var u in all) { Console.WriteLine(u); } } }
+  - |
+    class A { async Task M(string[] ids) { foreach (var id in await client.GetFromJsonAsync<string[]>("/ids")) { Use(id); } } }
+invalid:
+  - |
+    class A { async Task M(int[] ids) { foreach (var id in ids) { var u = await client.GetAsync($"/users/{id}"); } } }
+  - |
+    class A { async Task M(int[] ids) { var tasks = ids.Select(id => http.GetStringAsync("/u/" + id)); await Task.WhenAll(tasks); } }
+  - |
+    class A { void M(string[] urls) { for (int i = 0; i < urls.Length; i++) { var s = wc.DownloadString(urls[i]); } } }
+  - |
+    class A { void M(string[] urls) { foreach (var u in urls) { var req = WebRequest.Create(u); } } }
+  - |
+    class A { async Task M(int[] ids) { foreach (var id in ids) { var u = await client.GetFromJsonAsync<User>($"/users/{id}"); } } }

@@ -1,0 +1,18 @@
+id: gs-py-sleep-polling
+language: python
+severity: info
+message: "sleep() inside a while loop: polling wakes the CPU (and often the network/DB) even when nothing changed."
+note: "Prefer events/conditions (threading.Event.wait, asyncio.Event, queue.get(timeout)), file-system watchers, webhooks, or exponential back-off with a stop condition."
+url: references/concurrency.md#polling-and-busy-waiting
+metadata:
+  category: cpu,network
+  impact: medium
+  confidence: low
+  concept: GreenSkill original
+rule:
+  kind: call
+  has: {field: function, regex: '^(time\.sleep|sleep|asyncio\.sleep)$'}
+  inside:
+    stopBy: end
+    kind: while_statement
+    field: body

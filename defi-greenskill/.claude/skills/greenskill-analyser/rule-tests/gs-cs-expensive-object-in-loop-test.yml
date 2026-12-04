@@ -1,0 +1,9 @@
+id: gs-cs-expensive-object-in-loop
+valid:
+  - |
+    class A { void M(object[] xs) { var o = new JsonSerializerOptions(); foreach (var x in xs) { JsonSerializer.Serialize(x, o); } } }
+invalid:
+  - |
+    class A { void M(object[] xs) { foreach (var x in xs) { JsonSerializer.Serialize(x, new JsonSerializerOptions { WriteIndented = true }); } } }
+  - |
+    class A { void M(int n) { for (int i = 0; i < n; i++) { var r = new Random(); Use(r.Next()); } } }

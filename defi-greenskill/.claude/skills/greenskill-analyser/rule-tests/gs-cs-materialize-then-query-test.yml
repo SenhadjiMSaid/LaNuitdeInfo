@@ -1,0 +1,9 @@
+id: gs-cs-materialize-then-query
+valid:
+  - |
+    class A { void M() { var r = db.Users.Where(u => u.Active).ToList(); } }
+invalid:
+  - |
+    class A { void M() { var r = db.Users.ToList().Where(u => u.Active); } }
+  - |
+    class A { void M() { var u = db.Users.ToList().FirstOrDefault(x => x.Id == id); } }

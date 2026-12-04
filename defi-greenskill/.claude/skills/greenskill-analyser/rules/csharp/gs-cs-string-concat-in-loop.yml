@@ -1,0 +1,57 @@
+id: gs-cs-string-concat-in-loop
+language: csharp
+severity: warning
+message: "String built with '+=' / '+' inside a loop: every iteration copies the whole string (O(n^2) CPU and garbage)."
+note: |
+  .NET strings are immutable: `s += x` allocates a new string and copies all previous characters.
+  Fix: use System.Text.StringBuilder (Append in the loop, ToString once), or string.Join / string.Concat
+  over the sequence. Keep output identical (separators, trailing characters, culture formatting).
+  Ignore if the loop provably runs only a handful of times.
+url: references/cpu-and-algorithms.md#string-building-in-loops
+metadata:
+  category: cpu,memory
+  impact: high
+  confidence: high
+  concept: GCI75 (creedengo, independently re-implemented)
+rule:
+  matches: cs-in-loop
+  any:
+    - kind: assignment_expression
+      regex: '^[^=]*\+='
+      any:
+        - has: {field: right, kind: string_literal}
+        - has: {field: right, kind: interpolated_string_expression}
+        - has: {field: right, kind: binary_expression, has: {stopBy: end, any: [{kind: string_literal}, {kind: interpolated_string_expression}]}}
+        - all:
+            - has: {field: left, pattern: $S}
+            - inside:
+                stopBy: end
+                any: [{kind: method_declaration}, {kind: constructor_declaration}, {kind: local_function_statement}, {kind: accessor_declaration}]
+                has:
+                  stopBy: end
+                  kind: variable_declaration
+                  all:
+                    - has: {kind: variable_declarator, has: {field: name, pattern: $S}}
+                    - any:
+                        - has: {field: type, regex: '^(string|String|System\.String)$'}
+                        - has: {kind: variable_declarator, all: [{has: {field: name, pattern: $S}}, {has: {any: [{kind: string_literal}, {kind: interpolated_string_expression}]}}]}
+    - kind: assignment_expression
+      regex: '^[^=+\-*/%&|^<>!]*=[^=]'
+      all:
+        - has: {field: left, pattern: $S}
+        - has:
+            field: right
+            kind: binary_expression
+            regex: '\+'
+            any: [{has: {field: left, pattern: $S}}, {has: {field: left, kind: binary_expression, has: {field: left, pattern: $S}}}, {has: {field: left, kind: binary_expression, has: {field: left, kind: binary_expression, has: {field: left, pattern: $S}}}}]
+        - any:
+            - has: {field: right, has: {stopBy: end, any: [{kind: string_literal}, {kind: interpolated_string_expression}]}}
+            - inside:
+                stopBy: end
+                any: [{kind: method_declaration}, {kind: constructor_declaration}, {kind: local_function_statement}, {kind: accessor_declaration}]
+                has:
+                  stopBy: end
+                  kind: variable_declaration
+                  all:
+                    - has: {field: type, regex: '^(string|String|System\.String)$'}
+                    - has: {kind: variable_declarator, has: {field: name, pattern: $S}}

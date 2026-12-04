@@ -1,0 +1,15 @@
+id: gs-cs-db-query-in-loop
+valid:
+  - |
+    class A { void M(Order[] orders) { foreach (var o in orders) { o.Total = o.Lines.Sum(l => l.Price); } db.SaveChanges(); } }
+  - |
+    class A { void M(int[] ids) { var users = connection.Query<User>("select * from u where id in @ids", new { ids }); foreach (var u in users) Print(u); } }
+invalid:
+  - |
+    class A { void M(Order[] orders) { foreach (var o in orders) { db.Orders.Add(o); db.SaveChanges(); } } }
+  - |
+    class A { void M(int[] ids) { foreach (var id in ids) { var u = connection.QueryFirstOrDefault<User>("select * from u where id=@id", new { id }); } } }
+  - |
+    class A { void M(int[] ids) { foreach (var id in ids) { var u = _context.Users.FirstOrDefault(x => x.Id == id); } } }
+  - |
+    class A { void M(int[] ids) { for (int i = 0; i < ids.Length; i++) { cmd.ExecuteNonQuery(); } } }

@@ -1,0 +1,11 @@
+id: gs-php-http-in-loop
+valid:
+  - |
+    <?php $all = json_decode(file_get_contents("https://api/x?ids=" . implode(",", $ids)), true); foreach ($all as $a) { echo $a; }
+invalid:
+  - |
+    <?php foreach ($ids as $id) { $d = file_get_contents("https://api/x/$id"); }
+  - |
+    <?php foreach ($ids as $id) { $r = $client->request('GET', "/x/$id"); }
+  - |
+    <?php $r = array_map(fn($id) => Http::get("/x/$id")->json(), $ids);

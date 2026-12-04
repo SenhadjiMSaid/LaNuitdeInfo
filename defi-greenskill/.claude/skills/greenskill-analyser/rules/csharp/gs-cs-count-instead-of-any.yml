@@ -1,0 +1,20 @@
+id: gs-cs-count-instead-of-any
+language: csharp
+severity: info
+message: "Count() compared with 0/1 to test emptiness: enumerates (or counts in SQL) every element just to know whether one exists."
+note: "Use `.Any()` (stops at the first element) or the `.Count` / `.Length` property when the type already knows its size."
+url: references/cpu-and-algorithms.md#existence-checks
+metadata:
+  category: cpu,database
+  impact: medium
+  confidence: high
+  concept: CA1827 / CA1829
+rule:
+  kind: binary_expression
+  any:
+    - pattern: $X.Count() > 0
+    - pattern: $X.Count() != 0
+    - pattern: $X.Count() >= 1
+    - pattern: $X.Count() == 0
+    - pattern: 0 < $X.Count()
+    - pattern: $X.Count() < 1

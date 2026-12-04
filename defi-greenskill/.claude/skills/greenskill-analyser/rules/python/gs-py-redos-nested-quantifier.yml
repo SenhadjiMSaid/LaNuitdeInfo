@@ -1,0 +1,22 @@
+id: gs-py-redos-nested-quantifier
+language: python
+severity: warning
+message: 'Regex with a nested quantifier such as (a+)+ or (\w+\s?)*: catastrophic backtracking can burn CPU for seconds on one crafted input (ReDoS, CWE-1333).'
+note: |
+  Python's re module backtracks. Rewrite without the ambiguity, validate/limit the input length first,
+  or use the linear-time google-re2 package for untrusted input.
+url: references/cpu-and-algorithms.md#catastrophic-regex-backtracking
+metadata:
+  category: cpu
+  impact: high
+  confidence: low
+  concept: CWE-1333 / CodeQL py/redos (concept only)
+rule:
+  kind: string
+  regex: '\((?:\?:|\?<[A-Za-z]\w*>)?(?:\\.|\[(?:[^\]\\]|\\.)*\]|[^()\\|\[])[+*]\??(?:(?:[^()\\]|\\.)*[+*?])?\)(?:[+*]|\{\d+,\})'
+  nthChild: 1
+  inside:
+    kind: argument_list
+    inside:
+      kind: call
+      has: {field: function, regex: '^(re|regex)\.(compile|match|search|fullmatch|findall|finditer|sub|subn|split)$'}

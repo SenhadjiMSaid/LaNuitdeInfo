@@ -1,0 +1,20 @@
+id: gs-py-readlines-loop
+language: python
+severity: warning
+message: "Whole file loaded into memory just to iterate over it (readlines()/read().splitlines())."
+note: "Iterate the file object directly (`for line in f:`): it streams line by line with constant memory. Mind the trailing '\n' difference with splitlines()."
+url: references/disk-io.md#streaming-instead-of-loading
+metadata:
+  category: memory,disk-io
+  impact: medium
+  confidence: high
+  concept: GreenSkill original
+rule:
+  kind: call
+  any:
+    - pattern: $F.readlines()
+    - pattern: $F.read().splitlines()
+    - pattern: $F.read().split($$$)
+  inside:
+    kind: for_statement
+    field: right

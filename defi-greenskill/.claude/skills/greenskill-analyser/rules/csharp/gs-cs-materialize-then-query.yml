@@ -1,0 +1,27 @@
+id: gs-cs-materialize-then-query
+language: csharp
+severity: warning
+message: "Sequence materialised with ToList()/ToArray() and then filtered/queried: with an ORM this downloads the whole table; in memory it allocates a useless copy."
+note: |
+  Apply Where/Select/FirstOrDefault/Count/Any before ToList(), so the filter runs in the database
+  (IQueryable) or lazily. Check that the predicate is translatable by the ORM before moving it.
+url: references/database.md#filter-in-the-database
+metadata:
+  category: database,memory,network
+  impact: high
+  confidence: medium
+  concept: EF Core client-side evaluation pitfalls
+rule:
+  kind: invocation_expression
+  has:
+    field: function
+    kind: member_access_expression
+    all:
+      - has: {field: name, regex: '^(Where|Select|First|FirstOrDefault|Single|SingleOrDefault|Count|Any|Take|Skip|OrderBy|OrderByDescending|Sum|Max|Min)(<.*>)?$'}
+      - has:
+          field: expression
+          kind: invocation_expression
+          has:
+            field: function
+            kind: member_access_expression
+            has: {field: name, regex: '^(ToList|ToArray|AsEnumerable)(<.*>)?$'}

@@ -1,0 +1,20 @@
+id: gs-py-materialized-reduction
+language: python
+severity: info
+message: "List comprehension passed to sum/any/all/min/max: builds a full temporary list (and any/all lose short-circuiting)."
+note: "Drop the brackets to pass a generator expression: `any(x > 0 for x in xs)`."
+url: references/memory.md#avoid-intermediate-collections
+metadata:
+  category: memory,cpu
+  impact: low
+  confidence: high
+  concept: GreenSkill original
+rule:
+  kind: call
+  all:
+    - has: {field: function, regex: '^(sum|any|all|min|max|sorted|set|tuple|frozenset)$'}
+    - has:
+        field: arguments
+        has:
+          kind: list_comprehension
+          nthChild: 1

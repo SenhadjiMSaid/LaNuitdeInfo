@@ -1,0 +1,26 @@
+{
+  "should_trigger": [
+    "Réduis la consommation de la fonction active_orders_report dans examples/python-lookup/before/orders.py",
+    "Réduis la consommation de examples/csharp-challenge/Before.cs",
+    "Analyse les problèmes d'éco-conception de ce projet",
+    "Identifie les appels réseau inutiles dans examples/js-network/before/cart.js",
+    "Optimise l'utilisation de la mémoire de examples/tradeoff-memory/after/primes.py",
+    "Améliore la sobriété numérique de cette application",
+    "Reduce the CPU consumption of examples/python-lookup/before/orders.py",
+    "Find unnecessary database queries in examples/python-sqlite-n-plus-one/before/report.py",
+    "Audit this repository for inefficient, resource-hungry code",
+    "Make this application more energy efficient",
+    "Reduce unnecessary HTTP requests in examples/js-network/before/cart.js",
+    "Is there string concatenation in loops or web service calls in loops in examples/csharp-challenge?"
+  ],
+  "should_not_trigger": [
+    "Add a login form with authentication to the JS example",
+    "Rename the variable `report` to `csv` in examples/python-lookup/after/orders.py",
+    "Traduis le README en anglais",
+    "Explique-moi ce qu'est une closure en JavaScript",
+    "Change the colors of the report headings to green",
+    "Fix the spelling mistake 'optimisation' vs 'optimization' in README.md",
+    "Write a haiku about autumn",
+    "Ajoute un test unitaire pour la fonction unique_tags qui vérifie une liste vide"
+  ]
+}

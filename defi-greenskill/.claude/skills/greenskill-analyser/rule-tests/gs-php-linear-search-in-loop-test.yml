@@ -1,0 +1,7 @@
+id: gs-php-linear-search-in-loop
+valid:
+  - |
+    <?php $lookup = array_flip($allowed); foreach ($rows as $r) { if (isset($lookup[$r['id']])) { echo 1; } }
+invalid:
+  - |
+    <?php foreach ($rows as $r) { if (in_array($r['id'], $allowed)) { echo 1; } }

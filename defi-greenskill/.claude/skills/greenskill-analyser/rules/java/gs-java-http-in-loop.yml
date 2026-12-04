@@ -1,0 +1,22 @@
+id: gs-java-http-in-loop
+language: java
+severity: warning
+message: "HTTP call executed once per loop iteration / stream element (N round-trips, N payloads, N server executions)."
+note: "Deduplicate keys, use a batch endpoint, fetch the collection once before the loop, or cache with an explicit lifetime. Parallel streams / sendAsync reduce latency, not request count."
+url: references/network.md#calls-in-loops
+metadata:
+  category: network
+  impact: high
+  confidence: medium
+  concept: "Salvia challenge example"
+rule:
+  matches: java-in-loop
+  kind: method_invocation
+  any:
+    - has: {field: name, regex: '^(getForObject|getForEntity|postForObject|postForEntity|patchForObject|retrieve|openConnection|openStream)$'}
+    - all:
+        - has: {field: name, regex: '^(put|exchange|delete)$'}
+        - has: {field: object, regex: '(?i)(restTemplate|template|rest|webClient|client)$'}
+    - all:
+        - has: {field: name, regex: '^(send|sendAsync|execute|newCall)$'}
+        - has: {field: object, regex: '(?i)(http|client|okhttp|httpClient)$'}

@@ -1,0 +1,32 @@
+id: gs-cs-redos-nested-quantifier
+language: csharp
+severity: warning
+message: 'Regex with a nested quantifier such as (a+)+ or (\w+\s?)*: catastrophic backtracking can burn CPU for seconds on one crafted input (ReDoS, CWE-1333).'
+note: |
+  Rewrite without the ambiguity, pass a match timeout (new Regex(p, opts, TimeSpan.FromMilliseconds(100))),
+  or use RegexOptions.NonBacktracking (.NET 7+, linear time). Prefer [GeneratedRegex] for hot paths.
+url: references/cpu-and-algorithms.md#catastrophic-regex-backtracking
+metadata:
+  category: cpu
+  impact: high
+  confidence: low
+  concept: CWE-1333 / CodeQL cs/redos (concept only)
+rule:
+  any:
+    - kind: string_literal
+    - kind: verbatim_string_literal
+  regex: '\((?:\?:|\?<[A-Za-z]\w*>)?(?:\\.|\[(?:[^\]\\]|\\.)*\]|[^()\\|\[])[+*]\??(?:(?:[^()\\]|\\.)*[+*?])?\)(?:[+*]|\{\d+,\})'
+  inside:
+    stopBy: end
+    any:
+      - kind: object_creation_expression
+        has: {field: type, regex: '^(System\.Text\.RegularExpressions\.)?Regex$'}
+      - kind: invocation_expression
+        has: {field: function, regex: '^Regex\.(IsMatch|Match|Matches|Replace|Split|Count|EnumerateMatches)$'}
+      - kind: attribute
+        has: {field: name, regex: 'GeneratedRegex$'}
+  not:
+    inside:
+      stopBy: end
+      any: [{kind: object_creation_expression}, {kind: invocation_expression}, {kind: attribute}]
+      regex: 'NonBacktracking'

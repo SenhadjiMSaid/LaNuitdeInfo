@@ -1,0 +1,13 @@
+id: gs-py-regex-compile-in-loop
+valid:
+  - |
+    PAT = re.compile(r"\d+")
+    def f(xs):
+        for x in xs:
+            PAT.match(x)
+invalid:
+  - |
+    def f(xs):
+        for x in xs:
+            if re.compile(r"\d+").match(x):
+                pass

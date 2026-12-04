@@ -1,0 +1,17 @@
+# ast-grep project config for GreenSkill rule packs.
+# Run from anywhere:  ast-grep scan -c <skill-dir>/sgconfig.yml <target>
+ruleDirs:
+  - rules/csharp
+  - rules/python
+  - rules/javascript
+  - rules/typescript
+  - rules/java
+  - rules/php
+utilDirs:
+  - rules/utils
+testConfigs:
+  - testDir: rule-tests
+# The TSX grammar is a superset of TypeScript for our rules; parse all TS flavours with it
+# so a single generated pack (rules/typescript) covers .ts and .tsx.
+languageGlobs:
+  tsx: ["*.ts", "*.tsx", "*.mts", "*.cts"]

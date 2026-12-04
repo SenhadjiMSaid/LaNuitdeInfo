@@ -1,0 +1,60 @@
+id: gs-py-list-membership-in-loop
+language: python
+severity: warning
+message: "Membership test ('in' / 'not in') against a list inside a loop: each test is a linear scan, so the loop is O(n*m)."
+note: |
+  Build a set (or dict) once before the loop: `allowed = set(allowed_list)`; lookups become O(1) on average.
+  Trade-off: extra memory for the set; pointless for a handful of elements. Elements must be hashable.
+  Keep the original list if its order or duplicates are used elsewhere.
+url: references/cpu-and-algorithms.md#linear-lookups-in-loops
+metadata:
+  category: cpu
+  impact: high
+  confidence: medium
+  concept: GreenSkill original
+rule:
+  matches: py-in-loop
+  kind: comparison_operator
+  regex: '\s(not\s+)?in\s'
+  has:
+    nthChild: {position: 1, reverse: true}
+    any:
+      # A literal list of constants (`x in [A, B]`) is folded to a tuple constant by CPython: cheap, not flagged.
+      - kind: list_comprehension
+      - {kind: call, has: {field: function, regex: '^(list|sorted)$'}}
+      - all:
+          - kind: identifier
+          - pattern: $L
+          - inside:
+              stopBy: end
+              kind: function_definition
+              has:
+                stopBy: end
+                kind: assignment
+                all:
+                  - has: {field: left, pattern: $L}
+                  - has:
+                      field: right
+                      any:
+                        - kind: list
+                        - kind: list_comprehension
+                        - {kind: call, has: {field: function, regex: '^(list|sorted)$'}}
+          # Rebound to a set/dict somewhere in the function (`selected = set(selected[:n])`): the name is
+          # not reliably a list at the test, so stay silent rather than guess the control flow.
+          - not:
+              inside:
+                stopBy: end
+                kind: function_definition
+                has:
+                  stopBy: end
+                  kind: assignment
+                  all:
+                    - has: {field: left, pattern: $L}
+                    - has:
+                        field: right
+                        any:
+                          - kind: set
+                          - kind: set_comprehension
+                          - kind: dictionary
+                          - kind: dictionary_comprehension
+                          - {kind: call, has: {field: function, regex: '^(set|frozenset|dict|defaultdict|Counter|OrderedDict)$'}}

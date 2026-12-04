@@ -1,0 +1,24 @@
+id: gs-php-http-in-loop
+language: php
+severity: warning
+message: "HTTP/remote call (curl, file_get_contents, Guzzle/Laravel Http) executed once per loop iteration."
+note: "Deduplicate, use a batch endpoint, fetch once before the loop, or cache with an explicit lifetime. curl_multi / Guzzle pools only parallelise; they do not reduce requests. If file_get_contents reads a local file, see the disk-io reference instead."
+url: references/network.md#calls-in-loops
+metadata:
+  category: network,disk-io
+  impact: high
+  confidence: medium
+  concept: "Salvia challenge example"
+rule:
+  matches: php-in-loop
+  any:
+    - kind: function_call_expression
+      has: {field: function, regex: '^(curl_exec|file_get_contents|fopen|get_headers|wp_remote_get|wp_remote_post|simplexml_load_file)$'}
+    - kind: member_call_expression
+      all:
+        - has: {field: name, regex: '^(request|get|post|put|patch|delete|send|sendRequest)$'}
+        - has: {field: object, regex: '(?i)(client|http|guzzle|httpClient)$'}
+    - kind: scoped_call_expression
+      all:
+        - has: {field: scope, regex: '^Http$'}
+        - has: {field: name, regex: '^(get|post|put|patch|delete|send)$'}

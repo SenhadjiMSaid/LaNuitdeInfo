@@ -1,0 +1,48 @@
+{
+  "schema": "greenskill.findings/1",
+  "tool": "greenskill scan.py 1.0.0",
+  "paths": [
+    "C:\\Users\\oussa\\Desktop\\greencode\\examples\\js-network\\before"
+  ],
+  "scanner": "ast-grep.cmd",
+  "total": 1,
+  "by_category": {
+    "network": 1
+  },
+  "by_rule": {
+    "gs-js-http-in-loop": 1
+  },
+  "files_with_findings": 1,
+  "caveat": "Static matches are hypotheses. A loop of 3 items is not a hotspot; a repeated query may be required for correctness. Validate in context and measure before claiming a gain.",
+  "findings": [
+    {
+      "id": "GS-3b1b20aa",
+      "rule_id": "gs-js-http-in-loop",
+      "file": "before/cart.js",
+      "start": {
+        "line": 7,
+        "column": 25
+      },
+      "end": {
+        "line": 7,
+        "column": 68
+      },
+      "language": "JavaScript",
+      "category": [
+        "network"
+      ],
+      "severity": "warning",
+      "impact": "high",
+      "confidence": "medium",
+      "priority": 2.1,
+      "message": "HTTP request issued once per loop iteration / array-callback element (N round-trips, N payloads, N server executions).",
+      "fix_guidance": "Prefer, in order: deduplicate keys (new Set(ids)) and fetch each once, use a batch endpoint\n(/users?ids=1,2,3), fetch the collection once and index it in a Map, or cache with an explicit lifetime.\nPromise.all(ids.map(fetch)) only parallelises: request count, bytes and server work are unchanged.",
+      "reference": "references/network.md#calls-in-loops",
+      "concept": "Salvia challenge example",
+      "code": "const res = await fetch(`${base}/products/${line.productId}`);",
+      "detection": "ast-grep structural rule",
+      "status": "detected",
+      "in_test_code": false
+    }
+  ]
+}

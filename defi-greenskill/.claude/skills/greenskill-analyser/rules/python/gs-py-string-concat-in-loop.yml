@@ -1,0 +1,33 @@
+id: gs-py-string-concat-in-loop
+language: python
+severity: info
+message: "String accumulated with '+=' inside a loop: may copy the whole string each iteration (O(n^2) worst case)."
+note: |
+  CPython sometimes resizes in place, but this is an implementation detail (not on PyPy, not when another
+  reference exists, not for `s = s + x` through attributes). Build a list and "".join(parts) once, or use
+  io.StringIO. Keep separators and trailing characters identical.
+url: references/cpu-and-algorithms.md#string-building-in-loops
+metadata:
+  category: cpu,memory
+  impact: medium
+  confidence: medium
+  concept: GCI105 (creedengo, independently re-implemented)
+rule:
+  matches: py-in-loop
+  kind: augmented_assignment
+  regex: '^[^=]*\+='
+  any:
+    - has: {field: right, any: [{kind: string}, {kind: concatenated_string}]}
+    - has: {field: right, kind: binary_operator, has: {stopBy: end, kind: string}}
+    - has: {field: right, kind: call, has: {field: function, regex: '^(str|repr|format)$'}}
+    - all:
+        - has: {field: left, pattern: $S}
+        - inside:
+            stopBy: end
+            kind: function_definition
+            has:
+              stopBy: end
+              kind: assignment
+              all:
+                - has: {field: left, pattern: $S}
+                - has: {field: right, kind: string}

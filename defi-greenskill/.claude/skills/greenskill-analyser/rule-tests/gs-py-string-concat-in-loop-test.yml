@@ -1,0 +1,28 @@
+id: gs-py-string-concat-in-loop
+valid:
+  - |
+    def f(xs):
+        total = 0
+        for x in xs:
+            total += x
+  - |
+    def f(xs):
+        return ",".join(str(x) for x in xs)
+invalid:
+  - |
+    def f(rows):
+        out = ""
+        for r in rows:
+            out += r.name
+  - |
+    def f(n):
+        s = build()
+        i = 0
+        while i < n:
+            s += f"{i},"
+            i += 1
+  - |
+    def f(xs):
+        res = []
+        for x in xs:
+            line += str(x)

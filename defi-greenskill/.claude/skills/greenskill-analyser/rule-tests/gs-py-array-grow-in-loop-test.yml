@@ -1,0 +1,33 @@
+id: gs-py-array-grow-in-loop
+valid:
+  - |
+    frames = []
+    for path in paths:
+        frames.append(pd.read_csv(path))
+    df = pd.concat(frames, ignore_index=True)
+  - |
+    result = pd.concat([a, b])
+  - |
+    for i in range(n):
+        out[i] = f(i)
+  - |
+    for x in xs:
+        rows.append(x)
+invalid:
+  - |
+    df = pd.DataFrame()
+    for path in paths:
+        df = pd.concat([df, pd.read_csv(path)], ignore_index=True)
+  - |
+    arr = np.array([])
+    for v in values:
+        arr = np.append(arr, v * 2)
+  - |
+    while chunk := read():
+        self.buf = np.concatenate((self.buf, chunk))
+  - |
+    for r in records:
+        df = df.append(r, ignore_index=True)
+  - |
+    for r in records:
+        df.loc[len(df)] = [r.a, r.b]

@@ -1,0 +1,26 @@
+id: php-in-loop
+language: php
+rule:
+  any:
+    - inside:
+        stopBy: end
+        any:
+          - kind: for_statement
+          - kind: foreach_statement
+          - kind: while_statement
+          - kind: do_statement
+        field: body
+    - inside:
+        stopBy: end
+        any:
+          - kind: anonymous_function
+          - kind: arrow_function
+        inside:
+          kind: argument
+          inside:
+            kind: arguments
+            inside:
+              kind: function_call_expression
+              has:
+                field: function
+                regex: '^(array_map|array_filter|array_walk|array_reduce|usort|uasort)$'

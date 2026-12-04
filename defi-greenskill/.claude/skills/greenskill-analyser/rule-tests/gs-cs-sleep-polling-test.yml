@@ -1,0 +1,9 @@
+id: gs-cs-sleep-polling
+valid:
+  - |
+    class A { void M() { Thread.Sleep(100); } }
+invalid:
+  - |
+    class A { void M() { while (!done) { Check(); Thread.Sleep(500); } } }
+  - |
+    class A { async Task M() { while (true) { await Poll(); await Task.Delay(1000); } } }

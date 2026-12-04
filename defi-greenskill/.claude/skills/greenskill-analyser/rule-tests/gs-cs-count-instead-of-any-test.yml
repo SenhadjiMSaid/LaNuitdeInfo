@@ -1,0 +1,11 @@
+id: gs-cs-count-instead-of-any
+valid:
+  - |
+    class A { bool M() { return users.Any(); } }
+  - |
+    class A { bool M() { return list.Count > 0; } }
+invalid:
+  - |
+    class A { bool M() { return users.Where(u => u.Active).Count() > 0; } }
+  - |
+    class A { bool M() { if (orders.Count() == 0) return false; return true; } }

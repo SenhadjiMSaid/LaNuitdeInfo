@@ -1,0 +1,4 @@
+  - |
+    async function load(ids: number[]): Promise<User[]> { const out: User[] = []; for (const id of ids) { out.push(await this.http.get<User>(`/u/${id}`)); } return out; }
+  - |
+    const Comp = ({ ids }: { ids: string[] }) => { useEffect(() => { ids.forEach((id: string) => fetch(`/u/${id}`)); }, [ids]); return <ul>{ids.map(i => <li key={i}>{i}</li>)}</ul>; };

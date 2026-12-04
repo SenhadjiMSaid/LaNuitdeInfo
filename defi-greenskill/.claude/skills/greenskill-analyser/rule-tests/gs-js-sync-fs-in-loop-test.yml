@@ -1,0 +1,9 @@
+id: gs-js-sync-fs-in-loop
+valid:
+  - |
+    fs.writeFileSync("out.txt", lines.join("\n"));
+invalid:
+  - |
+    for (const l of lines) { fs.appendFileSync("log.txt", l + "\n"); }
+  - |
+    ids.map(id => JSON.parse(fs.readFileSync("config.json", "utf8")));

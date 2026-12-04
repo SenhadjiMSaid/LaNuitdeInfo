@@ -1,0 +1,18 @@
+id: gs-py-file-append-in-loop
+valid:
+  - |
+    with open("log.txt", "a") as f:
+        for line in lines:
+            f.write(line)
+  - |
+    for p in paths:
+        with open(p) as f:
+            data = f.read()
+invalid:
+  - |
+    for line in lines:
+        with open("log.txt", "a") as f:
+            f.write(line)
+  - |
+    for line in lines:
+        open('out.csv', 'a+').write(line)

@@ -1,0 +1,48 @@
+id: gs-js-effect-without-deps
+language: javascript
+severity: warning
+message: "React useEffect without a dependency array that fetches data or sets state: it runs after EVERY render (repeated requests, possible render loop)."
+note: |
+  With no second argument the effect re-runs after each render; if it calls setState it triggers
+  another render, so it can loop until the API rate-limits. Add the dependency array: [] to run on
+  mount, [id] to re-run only when id changes, and abort/ignore stale responses in the cleanup.
+  Prefer a data-fetching cache (React Query/SWR/framework loader) for shared data.
+url: references/frontend.md#re-rendering-reactvue
+metadata:
+  category: network
+  impact: high
+  confidence: high
+  concept: React docs (Synchronizing with Effects) - GreenSkill original rule
+rule:
+  kind: call_expression
+  all:
+    - any:
+        - pattern: useEffect($FN)
+        - pattern: React.useEffect($FN)
+        - pattern: useLayoutEffect($FN)
+        - pattern: React.useLayoutEffect($FN)
+    - has:
+        field: arguments
+        has:
+          any: [{kind: arrow_function}, {kind: function_expression}]
+          has:
+            stopBy: end
+            kind: call_expression
+            has:
+              field: function
+              regex: '^(fetch|axios(\.(get|post|put|patch|delete|request))?|set[A-Z]\w*|\w+\.(get|post|put|patch|delete|request|query|fetch\w*|load\w*)|dispatch|refetch|mutate)$'
+            not: {has: {field: function, regex: '^set(Timeout|Interval|Immediate)$'}}
+            # Runs when the EFFECT runs: its nearest enclosing function is the effect callback itself, a
+            # promise continuation, or an async helper. Calls inside event handlers/timers the effect only
+            # registers (setTimeout(() => setX()), el.addEventListener(..., () => setX())) do not count.
+            inside:
+              stopBy:
+                any: [{kind: arrow_function}, {kind: function_expression}, {kind: function_declaration}]
+              any:
+                - inside: {kind: arguments, inside: {kind: call_expression, regex: '^(React\.)?use(Layout)?Effect\('}}
+                - inside:
+                    kind: arguments
+                    inside:
+                      kind: call_expression
+                      has: {field: function, kind: member_expression, has: {field: property, regex: '^(then|catch|finally)$'}}
+                - regex: '^async\s'
