@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 
 from django.conf import settings
 
-from ..models import Achievement, Domain, RealityStatus, Room
+from ..models import Achievement, Domain, MuseumInfo, RealityStatus, Room
 from ..text import normalize, tokens
 
 REALITY_LABELS = dict(RealityStatus.choices)
@@ -30,7 +30,9 @@ def published():
     return Achievement.objects.select_related("domain", "room")
 
 
-def frontend_url(path: str) -> str:
+def frontend_url(page: str, **values) -> str:
+    """Link to a website page; the paths come from settings.MUSEUM_FRONTEND_ROUTES."""
+    path = settings.MUSEUM_FRONTEND_ROUTES[page].format(**values)
     return f"{settings.MUSEUM_FRONTEND_URL.rstrip('/')}/{path.lstrip('/')}"
 
 
@@ -48,8 +50,19 @@ def card(a: Achievement) -> dict:
         "tags": list(a.tags),
         "summary": a.description,
         "source_count": len(a.sources),
-        "url": frontend_url(f"achievements/{a.id}"),
+        "image_url": image_url(a.image),
+        "image_alt": a.image_alt,
+        "url": frontend_url("achievement", id=a.id),
     }
+
+
+def image_url(path: str) -> str | None:
+    """Absolute link to an illustration served by the website, or None (the site shows a placeholder)."""
+    if not path:
+        return None
+    if path.startswith(("http://", "https://")):
+        return path
+    return f"{settings.MUSEUM_FRONTEND_URL.rstrip('/')}/{path.lstrip('/')}"
 
 
 def detail(a: Achievement) -> dict:
@@ -76,7 +89,10 @@ def overview() -> dict:
     counts_by_room = Counter(published().values_list("room_id", flat=True))
     counts_by_domain = Counter(published().values_list("domain_id", flat=True))
     counts_by_status = Counter(published().values_list("reality_status", flat=True))
+    museum = MuseumInfo.current()
     return {
+        "museum": {k: museum[k] for k in ("name", "description", "perspective_year", "start_year", "end_year")
+                   if k in museum},
         "disclaimer": DISCLAIMER,
         "rooms": [{"id": r.id, "name": r.name, "description": r.description, "order": r.order,
                    "achievement_count": counts_by_room[r.id]} for r in Room.objects.all()],
@@ -85,6 +101,27 @@ def overview() -> dict:
         "reality_statuses": [{"id": value, "label": label, "achievement_count": counts_by_status[value]}
                              for value, label in RealityStatus.choices],
         "achievement_count": sum(counts_by_status.values()),
+    }
+
+
+def exhibition() -> dict:
+    """Everything the website shows, in the exact shape of its data file (frontend/public/data/
+    expositions.json), so the site can read the live museum instead of the static file. Only
+    published content: approved proposals and corrections appear, pending ones never do."""
+    museum = MuseumInfo.current()
+    return {
+        "museum": museum or {"name": "Musée 2046", "disclaimer": DISCLAIMER},
+        "domains": [{"id": d.id, "name": d.name} for d in Domain.objects.all()],
+        "rooms": [{"id": r.id, "name": r.name, "description": r.description, "order": r.order}
+                  for r in Room.objects.all()],
+        "achievements": [{
+            "id": a.id, "title": a.title, "year": a.year, "domain": a.domain_id, "room_id": a.room_id,
+            "problem": a.problem, "description": a.description, "solution": a.solution, "impact": a.impact,
+            "real_world_inspiration": a.real_world_inspiration, "reality_status": a.reality_status,
+            "historical_perspective": a.historical_perspective, "tags": list(a.tags),
+            "image_prompt": a.image_prompt, "sources": list(a.sources),
+            "image": a.image, "image_alt": a.image_alt,
+        } for a in published().order_by("room__order", "year", "id")],
     }
 
 
@@ -138,6 +175,8 @@ def search(q: str = "", tags=(), domains=(), rooms=(), statuses=(), year_from=No
     terms = list(dict.fromkeys(tokens(q))) if q else []
     match_mode = None
     scored = [(a, 0.0, set()) for a in items]
+    if q.strip() and not terms:  # only common words ("de la"): nothing to search for
+        match_mode, scored = "no_terms", []
     if terms:
         results = [(a, *_score(_field_tokens(a), terms)) for a in items]
         match_mode = "all_terms"
@@ -176,7 +215,17 @@ def search(q: str = "", tags=(), domains=(), rooms=(), statuses=(), year_from=No
             "reality_statuses": _facet(a.reality_status for a, _, _ in scored),
             "years": _facet(a.year for a, _, _ in scored),
         },
+        "available_filters": available_filters(),
         "disclaimer": DISCLAIMER,
+    }
+
+
+def available_filters() -> dict:
+    """Every valid filter value, whatever the current filters: lets clients discover the ids."""
+    return {
+        "domains": [{"id": d.id, "name": d.name} for d in Domain.objects.all()],
+        "rooms": [{"id": r.id, "name": r.name} for r in Room.objects.all()],
+        "reality_statuses": [{"id": value, "label": label} for value, label in RealityStatus.choices],
     }
 
 

@@ -86,6 +86,11 @@ def _origin(request) -> str:
     return "mcp" if is_service(request) else "web"
 
 
+def _trusted(request) -> bool:
+    """Staff and the MCP service see pending submissions in full; others only their status."""
+    return is_service(request) or IsModerator().has_permission(request, None)
+
+
 def _reviewer(request) -> str:
     return request.user.get_username()
 
@@ -95,6 +100,12 @@ def _reviewer(request) -> str:
 @api_view(["GET"])
 def overview(request):
     return Response(catalog.overview())
+
+
+@api_view(["GET"])
+def exhibition(request):
+    """The whole published museum in the website's data-file format (see catalog.exhibition)."""
+    return Response(catalog.exhibition())
 
 
 @api_view(["GET"])
@@ -134,6 +145,7 @@ def visit_create(request):
     if _dry_run(request):
         planned = visits.plan(**data)
         return Response({"dry_run": True, "title": title, "unmatched_interests": planned["unmatched_interests"],
+                         "skipped_achievements": planned["skipped_achievements"],
                          "stops": [{"position": i, "duration_minutes": st["duration_minutes"], "reason": st["reason"],
                                     "achievement": catalog.card(st["achievement"])}
                                    for i, st in enumerate(planned["stops"], start=1)]})
@@ -292,7 +304,7 @@ def proposals(request):
 @api_view(["GET"])
 def proposal_detail(request, proposal_id):
     proposal = get_object_or_404(AchievementProposal.objects.select_related("domain", "room"), pk=proposal_id)
-    return Response({"proposal": contributions.serialize_proposal(proposal)})
+    return Response({"proposal": contributions.serialize_proposal(proposal, public=not _trusted(request))})
 
 
 @api_view(["POST"])
@@ -335,7 +347,7 @@ def evidence_list(request):
 @api_view(["GET"])
 def evidence_detail(request, contribution_id):
     c = get_object_or_404(EvidenceContribution.objects.select_related("achievement"), pk=contribution_id)
-    return Response({"contribution": contributions.serialize_evidence(c)})
+    return Response({"contribution": contributions.serialize_evidence(c, public=not _trusted(request))})
 
 
 @api_view(["POST"])

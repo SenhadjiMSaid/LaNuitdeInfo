@@ -18,6 +18,10 @@ mieux sans plusieurs certains certaines ensemble afin cela ceci ici
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 _CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f​-‏‪-‮⁦-⁩]")
 _TAG_RE = re.compile(r"<\s*/?\s*[a-zA-Z][^>]*>")
+# Markdown images/links: an assistant may render them, and an image URL can leak data when loaded.
+_MARKDOWN_LINK_RE = re.compile(r"!?\[[^\]]*\]\([^)]*\)")
+# Greek and Cyrillic letters that look like Latin ones ("Ιgnore" with a Greek iota).
+_CONFUSABLES = str.maketrans("αβεικμνορτυχаеіјкорсуухԁһԛԝ", "abeikmnoptuxaeijkopcyyxdhqw")
 
 
 def normalize(text: str) -> str:
@@ -47,6 +51,16 @@ def clean_text(value: str) -> str:
 
 def contains_markup(value: str) -> bool:
     return bool(_TAG_RE.search(value))
+
+
+def contains_markdown_link(value: str) -> bool:
+    return bool(_MARKDOWN_LINK_RE.search(value))
+
+
+def skeleton(text: str) -> str:
+    """Lowercase, accent-free, look-alike letters folded, punctuation as spaces: for pattern checks."""
+    folded = normalize(text).translate(_CONFUSABLES)
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", folded).split())
 
 
 def similarity(a: set, b: set) -> float:

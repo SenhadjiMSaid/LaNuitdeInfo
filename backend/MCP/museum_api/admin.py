@@ -2,9 +2,14 @@
 
 from django.contrib import admin, messages
 
-from .models import (Achievement, AchievementProposal, Activity, ActivityQuestion, Domain, EvidenceContribution, Room,
+from .models import (Achievement, AchievementProposal, Activity, ActivityQuestion, Domain, EvidenceContribution, MuseumInfo, Room,
                      Visit, VisitStop)
 from .services import contributions
+
+
+@admin.register(MuseumInfo)
+class MuseumInfoAdmin(admin.ModelAdmin):
+    list_display = ("__str__",)
 
 
 @admin.register(Room)

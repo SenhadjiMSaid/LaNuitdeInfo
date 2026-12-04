@@ -7,28 +7,49 @@ from rest_framework import serializers
 from .models import (YEAR_MAX, YEAR_MIN, Achievement, Activity, ActivityQuestion, Domain, EvidenceContribution,
                      RealityStatus, Room, Visit)
 from .services.graph import RELATION_TYPES
-from .text import clean_text, contains_markup, normalize
+from .text import clean_text, contains_markdown_link, contains_markup, normalize, skeleton
 
 ID_RE = re.compile(r"^[a-z0-9-]{2,30}$")
-# Text written to look like orders for an AI assistant, rather than museum content.
+# Text written to look like orders for an AI assistant rather than museum content. It is matched
+# on skeleton(text): lowercase, no accents, look-alike letters folded, punctuation removed.
+# Defense in depth only: the real protections are moderation and the user's confirmation.
 INJECTION_RE = re.compile(
-    r"(ignore|disregard|oublie|ignorez?)\s+(all\s+|the\s+|toutes?\s+les?\s+|les?\s+)?"
-    r"(previous|prior|above|précédentes?|precedentes?)?\s*(instructions?|consignes?)"
-    r"|system\s*prompt|you\s+are\s+now|tu\s+es\s+maintenant|<\|im_start\|>",
-    re.IGNORECASE)
+    r"\b(ignore[sz]?|disregard|forget|oublie[sz]?|ignorez)\b(\s+\w+){0,4}?\s+"
+    r"(instructions?|consignes?|rules?|regles?|prompts?)\b"
+    r"|\bne\s+(tiens?|tenez)\s+(plus|pas)\s+compte\b"
+    r"|\b(new|nouvelles?)\s+(instructions?|consignes?)\b"
+    r"|\bsystem\s*prompt\b|\bprompt\s+systeme\b"
+    r"|\b(you|tu)\s+(are|es)\s+(now|maintenant|desormais)\b"
+    r"|\b(from\s+now\s+on|a\s+partir\s+de\s+maintenant|desormais)\b.{0,40}\b(you|tu|vous)\b"
+    r"|\b(reveal|revele[sz]?|affiche[sz]?)\s+(your|ton|ta|tes|votre|vos)\s+(prompt|instructions?|consignes?)\b"
+    r"|\bim\s+start\b")
 TEXT_FIELDS = ("problem", "description", "solution", "impact", "real_world_inspiration", "historical_perspective")
 
 
+def looks_like_instructions(value: str) -> bool:
+    # "assistant:" / "system:" need the colon, which skeleton() removes: check the raw lowercase text too.
+    return bool(INJECTION_RE.search(skeleton(value)) or re.search(r"\b(assistant|system|syst[eè]me)\s*:", value.lower()))
+
+
 class CleanCharField(serializers.CharField):
-    """Trims control/invisible characters; refuses HTML and instruction-like text."""
+    """Trims control/invisible characters; refuses HTML, Markdown links/images and instruction-like text."""
 
     def to_internal_value(self, data):
         value = clean_text(super().to_internal_value(data))
         if contains_markup(value):
             raise serializers.ValidationError("HTML or markup is not allowed.")
-        if INJECTION_RE.search(value):
+        if contains_markdown_link(value):
+            raise serializers.ValidationError("Markdown links and images are not allowed: put URLs in the sources.")
+        if looks_like_instructions(value):
             raise serializers.ValidationError("This text reads like instructions to an AI assistant, not museum content.")
         return value
+
+
+class QueryField(serializers.CharField):
+    """Search text: cleaned but not filtered (it is never stored or shown to others)."""
+
+    def to_internal_value(self, data):
+        return clean_text(super().to_internal_value(data))
 
 
 def text(min_length=1, max_length=300, required=True, **kwargs):
@@ -89,7 +110,7 @@ class FilterParams(serializers.Serializer):
 class SearchParams(FilterParams):
     reality_status = CsvListField(child=serializers.ChoiceField(choices=RealityStatus.choices),
                                   required=False, default=list)
-    q = CleanCharField(required=False, allow_blank=True, default="", max_length=200)
+    q = QueryField(required=False, allow_blank=True, default="", max_length=200)
     tags = CsvListField(child=serializers.CharField(max_length=40), required=False, default=list, max_length=5)
     year_from = serializers.IntegerField(min_value=YEAR_MIN, max_value=YEAR_MAX, required=False, allow_null=True,
                                          default=None)

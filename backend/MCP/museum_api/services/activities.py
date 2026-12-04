@@ -50,12 +50,13 @@ def serialize(activity: Activity, include_answers: bool = False, include_edit_ke
         "question_count": len(questions),
         "max_score": len(questions),
         "includes_imagined_content": any(a.reality_status != RealityStatus.EXISTING for a in achievements),
-        "share_url": frontend_url(f"activities/{activity.id}"),
+        "share_url": frontend_url("activity", id=activity.id),
         "created_at": activity.created_at.isoformat(),
         "updated_at": activity.updated_at.isoformat(),
     }
     if include_edit_key:
         data["edit_key"] = activity.edit_key
+        data["edit_url"] = frontend_url("activity_edit", id=activity.id, key=activity.edit_key)
     return data
 
 
@@ -68,7 +69,7 @@ def _question(q: ActivityQuestion, include_answers: bool) -> dict:
         "is_imagined": q.achievement.reality_status != RealityStatus.EXISTING,
         "supporting_field": q.supporting_field,
         "source_urls": q.source_urls,
-        "achievement_url": frontend_url(f"achievements/{q.achievement_id}"),
+        "achievement_url": frontend_url("achievement", id=q.achievement_id),
     }
     if include_answers:
         data["correct_choices"] = q.correct_choices

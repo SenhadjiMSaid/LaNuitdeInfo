@@ -89,7 +89,12 @@ def create_proposal(fields: dict, contributor_name: str, submitted_via: str) -> 
     return proposal
 
 
-def serialize_proposal(p: AchievementProposal) -> dict:
+def serialize_proposal(p: AchievementProposal, public: bool = False) -> dict:
+    """Full record for staff and the MCP service; `public` keeps only the status (no names, no draft)."""
+    if public:
+        return {"id": str(p.id), "status": p.status, "title": p.title, "reviewer_note": p.reviewer_note,
+                "reviewed_at": p.reviewed_at.isoformat() if p.reviewed_at else None,
+                "published_achievement_id": p.published_achievement_id, "created_at": p.created_at.isoformat()}
     return {
         "id": str(p.id),
         "status": p.status,
@@ -201,7 +206,12 @@ def create_evidence(achievement: Achievement, data: dict, contributor_name: str,
     return contribution
 
 
-def serialize_evidence(c: EvidenceContribution) -> dict:
+def serialize_evidence(c: EvidenceContribution, public: bool = False) -> dict:
+    """Full record for staff and the MCP service; `public` keeps only the status (no names, no draft)."""
+    if public:
+        return {"id": str(c.id), "status": c.status, "achievement_id": c.achievement_id, "kind": c.kind,
+                "reviewer_note": c.reviewer_note, "reviewed_at": c.reviewed_at.isoformat() if c.reviewed_at else None,
+                "applied_at": c.applied_at.isoformat() if c.applied_at else None, "created_at": c.created_at.isoformat()}
     return {
         "id": str(c.id),
         "status": c.status,

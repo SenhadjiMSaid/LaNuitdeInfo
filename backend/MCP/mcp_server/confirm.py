@@ -4,13 +4,17 @@
    and asks the user in a dialog (Elicit). The SDK picks the right mechanism for the
    negotiated protocol version.
 2. Otherwise the tool returns 'confirmation_required' with a preview and an HMAC token
-   bound to the exact arguments; only a second call with that token writes.
+   bound to the exact arguments, valid for 10 to 20 minutes; only a second call with that
+   token writes. Limit: in this mode the assistant relays the user's answer, so a dishonest
+   or manipulated assistant could confirm alone. Moderation still stops publication, and
+   clients with dialogs (mode 1) put the user directly in the loop.
 """
 
 import hashlib
 import hmac
 import json
 import secrets
+import time
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -21,6 +25,7 @@ from mcp.server.mcpserver import AcceptedElicitation, Context, ElicitationResult
 # Per-process secret: tokens can't be forged and expire when the server restarts.
 _SECRET = secrets.token_bytes(32)
 NO_DIALOG = "no-dialog"
+TOKEN_WINDOW_SECONDS = 600  # a token works in its 10-minute window and the next one
 
 
 class Confirmation(BaseModel):
@@ -33,9 +38,18 @@ def can_ask(ctx: Context) -> bool:
     return elicitation is not None and not (elicitation.form is None and elicitation.url is not None)
 
 
-def token_for(tool: str, payload: dict) -> str:
-    canonical = json.dumps({"tool": tool, "payload": payload}, sort_keys=True, ensure_ascii=False).encode()
+def token_for(tool: str, payload: dict, window: int | None = None) -> str:
+    window = int(time.time() // TOKEN_WINDOW_SECONDS) if window is None else window
+    canonical = json.dumps({"tool": tool, "payload": payload, "window": window},
+                           sort_keys=True, ensure_ascii=False).encode()
     return hmac.new(_SECRET, canonical, hashlib.sha256).hexdigest()[:32]
+
+
+def token_valid(tool: str, payload: dict, token: str | None) -> bool:
+    if not token:
+        return False
+    now = int(time.time() // TOKEN_WINDOW_SECONDS)
+    return any(hmac.compare_digest(token, token_for(tool, payload, w)) for w in (now, now - 1))
 
 
 async def confirmed_write(
@@ -56,15 +70,15 @@ async def confirmed_write(
             return cancelled
     else:  # NO_DIALOG: the assistant must ask the user in the chat, then send the token back
         shown = await preview()
-        expected = token_for(tool, payload)
-        if not token or not hmac.compare_digest(token, expected):
+        if not token_valid(tool, payload, token):
+            expected = token_for(tool, payload)
             return {
                 "status": "confirmation_required",
                 "message": (
                     "Nothing has been sent yet. Show this preview to the user (including any possible duplicates "
                     f"and notes) and ask them to confirm. Only if they explicitly agree, call {tool} again with "
                     "exactly the same arguments plus this confirmation_token."
-                    + (" (The token given did not match these arguments.)" if token else "")
+                    + (" (The token given did not match these arguments or has expired.)" if token else "")
                 ),
                 "preview": shown,
                 "confirmation_token": expected,

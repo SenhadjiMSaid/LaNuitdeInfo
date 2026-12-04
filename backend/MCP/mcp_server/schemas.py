@@ -81,8 +81,9 @@ class Facets(Out):
 class SearchResult(Out):
     query: str
     terms: list[str]
-    match_mode: Literal["all_terms", "any_term"] | None = Field(
-        description="all_terms: every word matched. any_term: nothing matched every word, so partial matches are shown.")
+    match_mode: Literal["all_terms", "any_term", "no_terms"] | None = Field(
+        description="all_terms: every word matched. any_term: nothing matched every word, so partial matches are "
+                    "shown. no_terms: the query only had common words, so nothing was searched.")
     total: int
     page: int
     page_size: int
@@ -90,6 +91,8 @@ class SearchResult(Out):
     has_next: bool
     results: list[SearchHit]
     facets: Facets
+    available_filters: dict[str, list[dict[str, str]]] = Field(
+        default={}, description="Every valid domain, room and reality status id, whatever the current filters.")
     disclaimer: str
 
 
@@ -243,7 +246,10 @@ class Visit(Out):
     includes_imagined_content: bool
     share_url: str
     edit_key: str | None = Field(default=None, description="Secret that lets its creator edit the visit on the website.")
+    edit_url: str | None = Field(default=None, description="Website link that opens the visit in edit mode (contains the key).")
     unmatched_interests: list[str] = []
+    skipped_achievements: list[dict[str, str]] = Field(
+        default=[], description="Requested achievement_ids left out (not enough time or too many stops), with why.")
 
 
 class VisitResult(Out):
@@ -299,6 +305,7 @@ class Activity(Out):
     includes_imagined_content: bool
     share_url: str
     edit_key: str | None = None
+    edit_url: str | None = Field(default=None, description="Website link that opens the activity in edit mode (contains the key).")
 
 
 class ActivityResult(Out):

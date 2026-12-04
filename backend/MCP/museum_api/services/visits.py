@@ -67,22 +67,26 @@ def plan(*, interests: list[str], available_minutes: int, audience: str, knowled
             scored = _one_per_room_first(scored)
         ranked = [(a, reasons or ["Découverte : une fiche par salle"]) for _, a, reasons in scored]
 
-    chosen, used = [], 0
+    chosen, skipped, used = [], [], 0
     for a, reasons in ranked:
-        if len(chosen) >= MAX_STOPS:
-            break
         rooms = {c[0].room_id for c in chosen}
         extra = per_stop + (ROOM_CHANGE_MINUTES if chosen and a.room_id not in rooms else 0)
-        if used + extra > available_minutes:
-            continue
-        chosen.append((a, reasons))
-        used += extra
+        if len(chosen) >= MAX_STOPS:
+            skipped.append((a, f"limite de {MAX_STOPS} étapes atteinte"))
+        elif used + extra > available_minutes:
+            skipped.append((a, "pas assez de temps"))
+        else:
+            chosen.append((a, reasons))
+            used += extra
 
     # Walk the rooms in museum order, then by year inside a room.
     chosen.sort(key=lambda c: (c[0].room.order, c[0].year, c[0].id))
     stops = [{"achievement": a, "duration_minutes": per_stop, "reason": " · ".join(reasons)[:300]}
              for a, reasons in chosen]
-    return {"stops": stops, "unmatched_interests": unmatched, "minutes_per_stop": per_stop}
+    # Only explicitly requested achievements are reported: automatic candidates are just suggestions.
+    skipped_requested = [{"id": a.id, "title": a.title, "reason": why} for a, why in skipped] if achievement_ids else []
+    return {"stops": stops, "unmatched_interests": unmatched, "minutes_per_stop": per_stop,
+            "skipped_achievements": skipped_requested}
 
 
 def _one_per_room_first(scored):
@@ -110,6 +114,7 @@ def create(*, title: str, created_via: str, **prefs) -> Visit:
                   reason=s["reason"])
         for i, s in enumerate(result["stops"], start=1))
     visit._unmatched_interests = result["unmatched_interests"]
+    visit._skipped_achievements = result["skipped_achievements"]
     return visit
 
 
@@ -150,12 +155,14 @@ def serialize(visit: Visit, include_edit_key: bool = False) -> dict:
         "room_change_minutes": ROOM_CHANGE_MINUTES,
         "remaining_minutes": visit.available_minutes - total,
         "includes_imagined_content": bool(statuses - {"existing"}),
-        "share_url": frontend_url(f"visits/{visit.id}"),
+        "share_url": frontend_url("visit", id=visit.id),
         "created_at": visit.created_at.isoformat(),
         "updated_at": visit.updated_at.isoformat(),
     }
     if hasattr(visit, "_unmatched_interests"):
         data["unmatched_interests"] = visit._unmatched_interests
+        data["skipped_achievements"] = visit._skipped_achievements
     if include_edit_key:
         data["edit_key"] = visit.edit_key
+        data["edit_url"] = frontend_url("visit_edit", id=visit.id, key=visit.edit_key)
     return data

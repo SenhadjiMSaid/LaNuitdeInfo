@@ -1,141 +1,187 @@
-# Musée 2046 — MCP server ("IA qu'à demander")
+# Musée 2046 — serveur MCP (défi « IA qu'à demander »)
 
-External AI assistants (Claude Desktop, MCP Inspector, any MCP client) explore the museum and
-act on it through 8 MCP tools. The MCP server only talks to the Django REST API (HTTPX); Django
-owns the data, the validation and the moderation. No LLM or API key is needed: the assistant is
-the client.
+Un assistant IA (Claude, ChatGPT, Cursor, Copilot, un modèle local…) visite le **Musée 2046**
+et agit dessus grâce à **8 tools MCP** : chercher, consulter, comparer, explorer les liens entre
+réalisations, créer une visite sur mesure ou un quiz, proposer une réalisation, corriger une fiche.
+
+Le serveur MCP est branché sur le backend Django du site : il ne passe que par l'API REST
+(`/api/mcp/`), qui valide, enregistre et modère. Le site lit le même contenu
+(`GET /api/mcp/exhibition/`, au format de `frontend/public/data/expositions.json`).
+Aucune clé d'API d'IA n'est nécessaire : l'assistant est le client.
 
 ```
-AI client ──MCP (stdio | Streamable HTTP)──> mcp_server/server.py ──HTTPX──> Django /api/mcp/ ──> SQLite
+Assistant IA ──MCP (stdio | HTTP)──> mcp_server/server.py ──HTTPX──> Django /api/mcp/ ──> SQLite
+                                                                         ▲
+                                         Site web (React) ───────────────┘  /api/mcp/exhibition/
 ```
 
-| Folder | Content |
+## Serveur en ligne
+
+| | |
 |---|---|
-| `museum_api/` | Django app: models, migrations, serializers (validation), services (search, graph, visits, activities, contributions), views, admin, tests |
-| `mcp_server/` | MCP server (`server.py`), typed schemas, confirmation flow, HTTPX client, end-to-end check |
-| `data/museum_database.json` | Original dataset, only read. `data/mcp.sqlite3` is the app's own database (git-ignored) |
-| `MCP_test/` | The earlier proof of concept, kept separate and unchanged |
+| Endpoint MCP | `https://<à compléter après déploiement>/mcp` |
+| Jeton de test | communiqué avec le rendu (`?key=<jeton>` ou `Authorization: Bearer <jeton>`) |
+| Modération (admin) | `https://<à compléter>/admin/` |
 
-## Run it (cmd)
+## Lancer en local (5 minutes)
 
-```bat
-:: Once
-conda activate main_env
-cd C:\Users\oussa\Desktop\meusum\backend
+Depuis le dossier `backend/`, avec Python 3.11+ :
+
+```bash
+pip install -r requirements.txt -r MCP/requirements.txt
 python manage.py migrate --settings=MCP.django_settings
-python manage.py load_museum --settings=MCP.django_settings
-python manage.py createsuperuser --settings=MCP.django_settings
-
-:: Window 1: Django (keep open)
+python manage.py load_museum --settings=MCP.django_settings      # 55 réalisations + images
+python manage.py createsuperuser --settings=MCP.django_settings  # pour modérer
 python manage.py runserver 127.0.0.1:8000 --settings=MCP.django_settings
-
-:: Window 2: tests, then the MCP server
-python manage.py test MCP.museum_api --settings=MCP.django_settings
-cd MCP\mcp_server
-python check_mcp.py
-python check_mcp.py --elicit accept
-npx -y @modelcontextprotocol/inspector D:/Anaconda3/envs/main_env/python.exe server.py
 ```
 
-Over HTTP: `python server.py --transport http` serves `http://127.0.0.1:8001/mcp`
-(`python check_mcp.py --url http://127.0.0.1:8001/mcp` to test it).
+Laissez Django tourner. Dans un second terminal, vérifiez tout de bout en bout :
 
-Claude Desktop (`claude_desktop_config.json`):
+```bash
+cd MCP/mcp_server
+python check_mcp.py                   # un vrai client MCP appelle les 8 tools
+python check_mcp.py --elicit accept   # même chose avec la fenêtre de confirmation
+```
+
+`--settings=MCP.django_settings` sert l'API de l'équipe (`/api/`) **et** celle du MCP (`/api/mcp/`).
+
+## Brancher un client MCP
+
+Remplacez `<backend>` par le chemin absolu du dossier `backend` et `python` par l'interpréteur
+où les dépendances sont installées. Django doit tourner.
+
+**Claude Desktop** : *Paramètres → Développeur → Modifier la config* (`claude_desktop_config.json`),
+puis quittez complètement Claude et relancez-le.
 ```json
-{"mcpServers": {"musee-2046": {
-  "command": "D:/Anaconda3/envs/main_env/python.exe",
-  "args": ["C:/Users/oussa/Desktop/meusum/backend/MCP/mcp_server/server.py"]}}}
+{
+  "mcpServers": {
+    "musee-2046": {
+      "command": "python",
+      "args": ["<backend>/MCP/mcp_server/server.py"]
+    }
+  }
+}
 ```
 
-Moderation: log in at `http://127.0.0.1:8000/admin/`, open *Achievement proposals* or
-*Evidence contributions*, select items, then the *Approve* or *Reject* action.
+**Cursor** (`.cursor/mcp.json`) : même bloc `mcpServers` que ci-dessus, ou en HTTP :
+```json
+{ "mcpServers": { "musee-2046": { "url": "https://<serveur>/mcp?key=<jeton>" } } }
+```
 
-`check_mcp.py` creates a test visit, a test activity, and (unless declined) one pending proposal
-and one pending contribution named "Test MCP…": reject them in the admin.
+**VS Code / GitHub Copilot** (`.vscode/mcp.json`) :
+```json
+{ "servers": { "musee-2046": { "type": "http", "url": "https://<serveur>/mcp?key=<jeton>" } } }
+```
 
-## The 8 tools
+**Claude (web / desktop), connecteur personnalisé** : *Personnaliser → Connecteurs → Ajouter un
+connecteur personnalisé*, URL `https://<serveur>/mcp?key=<jeton>`.
 
-| Tool | Kind | What it does |
+**MCP Inspector** (pour tester à la main) :
+```bash
+npx -y @modelcontextprotocol/inspector python <backend>/MCP/mcp_server/server.py
+```
+
+**Serveur HTTP en local** : `python server.py --transport http` sert `http://127.0.0.1:8001/mcp`.
+
+## Les 8 tools
+
+| Tool | Type | Ce qu'il fait |
 |---|---|---|
-| `search_achievements` | read | Keywords (accent-insensitive, ranked: title > tags > texts) + tags, domains, rooms, years, reality statuses; pagination, sort, facets |
-| `get_achievement` | read | Full record (problem, solution, impact, inspiration, sources, reality status) + related achievements with the reason for each link |
-| `compare_achievements` | read | 2–6 achievements as table rows (null when the dataset has no value), common points, graph relations, factual notes |
-| `explore_connections` | read | Knowledge graph: nodes, typed edges with explanation and evidence, filters, traversal from a center |
-| `create_personalized_visit` | write | Itinerary from interests, time, audience, level, domains; ordered stops with durations and reasons; share link + edit key |
-| `create_educational_activity` | write | Quiz written by the assistant, validated by Django (grounded in achievements and their sources); share link + edit key |
-| `propose_achievement` | write, confirmed | Proposal in the museum schema; validation, duplicate detection, preview, user confirmation; stored **pending** |
-| `contribute_evidence` | write, confirmed | Reference, correction, update or reality-status change on an achievement; original kept apart; stored **pending** |
+| `search_achievements` | lecture | Mots-clés (sans accents, classés : titre > tags > textes) + filtres tags, domaines, salles, années, statut de réalité ; pagination, tri, facettes, liste des filtres valides |
+| `get_achievement` | lecture | Fiche complète (problème, solution, impact, inspiration réelle, sources, statut) + réalisations liées avec la raison du lien |
+| `compare_achievements` | lecture | 2 à 6 réalisations en tableau (null si la donnée manque), points communs, liens, remarques factuelles. Aucun chiffre inventé |
+| `explore_connections` | lecture | Graphe de connaissances : nœuds, liens typés avec explication et preuve, `explicit` (lus dans les données) ou `inferred` (déduits du texte), filtres, parcours |
+| `create_personalized_visit` | écriture | Parcours selon intérêts, temps, public, niveau, domaines ; étapes ordonnées avec durées et raisons ; lien de partage + lien d'édition |
+| `create_educational_activity` | écriture | Quiz écrit par l'assistant, vérifié par Django (chaque question s'appuie sur une fiche et ses sources) ; lien de partage, correction et score |
+| `propose_achievement` | écriture, **confirmée** | Proposition au format du musée ; validation, détection de doublons, aperçu, confirmation de l'utilisateur ; enregistrée **en attente** |
+| `contribute_evidence` | écriture, **confirmée** | Source, correction, mise à jour ou changement de statut ; l'original est conservé à part ; enregistrée **en attente** |
 
-Every tool has typed input and output schemas (`mcp_server/schemas.py`).
+Exemples de demandes :
+- « Quelles réalisations réelles concernent l'espace ? »
+- « Compare ach-001, ach-028 et ach-045 dans un tableau. »
+- « Avec quoi l'IA du dépistage du cancer est-elle liée, dans d'autres domaines ? »
+- « Prépare une visite de 45 minutes pour une famille qui aime l'espace et l'océan. »
+- « Crée un quiz facile de 3 questions pour des collégiens sur la mission Artemis II. »
+- « Je propose une réalisation : en 2038, des fermes verticales nourrissent Lagos. »
 
-**Confirmation.** For the two confirmed tools, the server first runs a Django dry run. If the
-client supports forms, a dialog shows the preview; otherwise the tool returns
-`confirmation_required` with the preview and a token bound to the exact arguments, and only a
-second call with that token writes. Declining stores nothing.
+**Statut de réalité.** Chaque fiche est `existing` (fait réel et sourcé), `in_development`
+(recherche réelle, issue imaginée) ou `future_scenario` (fiction). Il est conservé partout
+(`reality_status`, `reality_label`, `is_imagined`) et les instructions du serveur demandent à
+l'assistant de toujours le dire.
 
-**Knowledge graph.** Built from the dataset, deterministically, in memory (no graph database).
-`explicit` edges: `shared_tag`, `shared_source` (same source site), `timeline` (next in time in
-the same domain), `same_domain`, `same_room` (the last two are dense, so not shown by default).
-`inferred` edges: `shared_theme`, when a tag of one achievement appears as a phrase in another's
-text. Explanations state what the data shows, never a scientific dependency.
+## Sécurité
 
-**Reality status.** `existing` (sourced fact), `in_development` (real research, imagined outcome),
-`future_scenario` (fiction) is kept everywhere: each card has `reality_status`, `reality_label`
-and `is_imagined`, and comparisons, visits and quizzes flag imagined content. A proposal can only
-be `existing` with sources; a status change needs supporting sources.
+| Risque | Protection |
+|---|---|
+| Publication par l'IA | Propositions et corrections restent **en attente** ; seul un compte staff les publie (admin ou API). Le jeton du serveur MCP ne peut **jamais** approuver. Une correction est refusée si la fiche a changé depuis. |
+| Action sans accord | Les 2 tools qui modifient le musée demandent confirmation : fenêtre de dialogue si le client le permet, sinon aperçu + jeton lié aux arguments exacts, valable 10 à 20 minutes. |
+| Accès non autorisé | Écritures authentifiées (`MUSEUM_API_TOKEN`). Serveur HTTP public protégé par jeton (`MCP_HTTP_TOKEN`) et contre le DNS rebinding. **En ligne, Django et le serveur MCP refusent de démarrer** sans secrets réels (les valeurs de développement sont rejetées, DEBUG est forcé à off). |
+| Injection de prompt | Textes soumis nettoyés : HTML, liens et images Markdown (fuite de données) et formules d'ordres à l'IA (français, anglais, lettres grecques ou cyrilliques déguisées) refusés. Le contenu en attente n'est jamais renvoyé par les tools de lecture ; les instructions du serveur disent que les textes renvoyés sont des données, pas des ordres. Ce filtre reste une défense en profondeur : la vraie barrière est la modération humaine. |
+| Données invalides | Identifiants, années 2026–2046, domaines, salles, longueurs, URL, doublons, sources des quiz (doivent venir de la fiche). Un statut `existing` exige des sources. |
+| Abus | Limites d'écriture : 60/h par visiteur (`MUSEUM_WRITE_RATE`), 1000/h pour le service MCP (`MUSEUM_SERVICE_WRITE_RATE`). L'en-tête `X-Forwarded-For` n'est cru que derrière un proxy déclaré (`MUSEUM_NUM_PROXIES`). |
+| Données personnelles | Le nom d'un contributeur et le brouillon d'une proposition ne sont visibles que du staff et du service MCP ; le public ne voit que le statut. |
 
-## REST API (`/api/mcp/`)
+Limite connue : sans fenêtre de dialogue, c'est l'assistant qui transmet le « oui » de
+l'utilisateur. Un assistant manipulé pourrait confirmer seul ; la modération humaine empêche
+alors toute publication.
 
-Errors: `{"error": "...", "fields": {...}}`. Creating endpoints accept `?dry_run=1`
-(validate and preview, save nothing). List parameters accept `a,b` or repeated keys.
+## Déployer
 
-| Method | Path | Access |
+Variables d'environnement (dans `backend/.env` ou l'hébergeur) :
+
+| Variable | Rôle |
+|---|---|
+| `DJANGO_ALLOWED_HOSTS` | Nom(s) public(s), ex. `musee.example.org`. Un nom public active le mode production. |
+| `DJANGO_SECRET_KEY` | Secret aléatoire, 40 caractères minimum |
+| `MUSEUM_API_TOKEN` | Secret partagé Django ↔ serveur MCP, 24 caractères minimum |
+| `MCP_HTTP_TOKEN` | Jeton que les clients MCP envoient (`?key=` ou `Bearer`) |
+| `MUSEUM_FRONTEND_URL` | Adresse du site, pour les liens (défaut `http://localhost:3000`) |
+| `MUSEUM_NUM_PROXIES` | `1` derrière un proxy ou un tunnel HTTPS |
+
+Générer un secret : `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+
+```bash
+python manage.py runserver 127.0.0.1:8000 --settings=MCP.django_settings      # ou gunicorn
+python MCP/mcp_server/server.py --transport http --allowed-host <nom-public>   # exige MCP_HTTP_TOKEN
+```
+Puis exposez le port 8001 en HTTPS sur le port standard (tunnel ou proxy) et donnez
+`https://<nom-public>/mcp` aux clients.
+
+## API REST (`/api/mcp/`)
+
+Erreurs : `{"error": "...", "fields": {...}}`. Les créations acceptent `?dry_run=1` (aperçu,
+rien n'est enregistré). Les listes acceptent `a,b` ou des clés répétées.
+
+| Méthode | Chemin | Accès |
 |---|---|---|
-| GET | `overview/` · `achievements/` · `achievements/<id>/` · `achievements/compare/?ids=` · `graph/` | public |
-| POST | `visits/` · `activities/` · `proposals/` · `achievements/<id>/contributions/` | service token or logged-in user |
-| GET | `visits/<uuid>/` · `activities/<uuid>/` · `proposals/<uuid>/` · `contributions/<uuid>/` | public (unguessable id) |
-| PATCH, DELETE | `visits/<uuid>/` · `visits/<uuid>/stops/<id>/` | `X-Edit-Key` |
+| GET | `exhibition/` (tout le musée au format du site) · `overview/` · `achievements/` · `achievements/<id>/` · `achievements/compare/?ids=` · `graph/` | public |
+| POST | `visits/` · `activities/` · `proposals/` · `achievements/<id>/contributions/` | jeton de service ou utilisateur connecté |
+| GET | `visits/<uuid>/` · `activities/<uuid>/` | public (identifiant impossible à deviner) |
+| GET | `proposals/<uuid>/` · `contributions/<uuid>/` | public : statut seul ; staff et service : tout |
+| PATCH, DELETE | `visits/<uuid>/` · `visits/<uuid>/stops/<id>/` | en-tête `X-Edit-Key` |
 | POST | `visits/<uuid>/stops/` · `visits/<uuid>/reorder/` (`{"stop_ids": [...]}`) | `X-Edit-Key` |
 | PUT, DELETE | `activities/<uuid>/` · GET `?include_answers=1` | `X-Edit-Key` |
 | POST | `activities/<uuid>/submit/` (`{"answers": [{"question_id", "selected": [i]}]}`) → score | public |
 | GET | `proposals/?status=` · `contributions/?status=` | staff |
 | POST | `proposals/<uuid>/approve|reject/` · `contributions/<uuid>/approve|reject/` | staff |
 
-The responses are shaped for the future frontend: exhibition cards (`card`), comparison rows,
-editable itineraries (stop ids, positions, durations), graph nodes/edges with a legend
-(`relation_types`), quizzes without answers for players plus a scoring endpoint, and `share_url`
-links built from `MUSEUM_FRONTEND_URL`.
+Liens vers le site : `MUSEUM_FRONTEND_ROUTES` dans `django_settings.py` (`/expo/<id>`,
+`/salle/<id>`, `/visite/<id>`, `/quiz/<id>`, et `?cle=<clé>` pour l'édition).
 
-## Security
+## Organisation
 
-- **Writes need authentication.** The MCP server sends `Authorization: Bearer <MUSEUM_API_TOKEN>`.
-  Set the same value for Django and the MCP server (the default `dev-museum-token` only works
-  with `DEBUG`). The service token can never moderate or publish: only staff accounts can.
-- **Nothing AI-generated is published automatically.** Proposals and contributions stay `pending`
-  until staff approve them; an approved contribution is refused if the achievement changed since.
-- **Validation everywhere:** ids, years 2026–2046, domains, rooms, lengths, URLs (http/https),
-  duplicate tags and sources, quiz grounding; HTML and instruction-like text ("ignore previous
-  instructions"…) are refused. Pending user content is never returned by the read tools, and
-  the server instructions tell assistants that returned texts are data, not instructions.
-- **Duplicates:** exact titles are refused (409); similar achievements or pending proposals are
-  listed in the preview; identical pending submissions are refused.
-- **Rate limits:** writes are limited to 60/hour per visitor IP (`MUSEUM_WRITE_RATE`) and to
-  1000/hour for the MCP service as a whole (`MUSEUM_SERVICE_WRITE_RATE`).
-- **HTTP transport:** DNS-rebinding protection (only localhost and `--allowed-host` names), and
-  `--auth-token` (or `MCP_HTTP_TOKEN`) requires a bearer token. Use both for a public deployment.
-- Timeouts (`MUSEUM_API_TIMEOUT`, 15 s) and API errors become readable tool errors.
+| Dossier | Contenu |
+|---|---|
+| `museum_api/` | App Django : modèles, migrations, validation, services (recherche, graphe, visites, quiz, contributions), vues, admin, 44 tests |
+| `mcp_server/` | Serveur MCP (`server.py`), schémas typés, confirmation, client HTTPX, test de bout en bout `check_mcp.py` |
+| `data/museum_database.json` | Jeu de données d'origine, lu seulement. `data/mcp.sqlite3` est la base (non versionnée) |
+| `MCP_test/` | Preuve de concept initiale, conservée à part |
 
-## Integration with the team's backend
+Tests : `python manage.py test MCP.museum_api --settings=MCP.django_settings`.
 
-- Settings and URLs extend the shared config without modifying it (`django_settings.py`,
-  `django_urls.py`). The team's API (`/api/...`) keeps its permissions and error format next to
-  `/api/mcp/`. To merge: add `"MCP.museum_api"` to `INSTALLED_APPS`, copy the MCP settings
-  (authentication classes, throttle rates, exception handler, `MUSEUM_*`), and include
-  `MCP.museum_api.urls` under `api/mcp/` in `config/urls.py`.
-- If the team's `museum` app gets its own achievement models, point the services at them
-  (`services/catalog.py` is the only place that reads published achievements) or point
-  `MUSEUM_API_BASE_URL` / `ENDPOINTS` in `mcp_server/api_client.py` at their API.
-- DocAgent / Info ou intox: plug checkers into `services/verification.py`. Their reports are
-  stored on proposals and contributions for moderators; they never approve anything.
-- Reload the dataset: `python manage.py load_museum --settings=MCP.django_settings` adds missing
-  records; `--refresh` overwrites existing ones with the file's version.
+Intégration avec le reste du backend : `django_settings.py` et `django_urls.py` étendent la
+configuration de l'équipe sans la modifier. Pour fusionner : ajouter `"MCP.museum_api"` aux
+`INSTALLED_APPS`, reprendre les réglages `MUSEUM_*` et `REST_FRAMEWORK`, et inclure
+`MCP.museum_api.urls` sous `api/mcp/` dans `config/urls.py`. DocAgent / Info ou intox se
+brancheront dans `museum_api/services/verification.py` (leurs rapports aident les modérateurs,
+ils n'approuvent jamais rien).

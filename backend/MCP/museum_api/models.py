@@ -14,8 +14,9 @@ from django.db import models
 
 
 class RealityStatus(models.TextChoices):
-    EXISTING = "existing", "Réel (fait vérifié)"
-    IN_DEVELOPMENT = "in_development", "En développement (issue imaginée)"
+    # Same labels as the website's status badges.
+    EXISTING = "existing", "Réalité 2026"
+    IN_DEVELOPMENT = "in_development", "En développement"
     FUTURE_SCENARIO = "future_scenario", "Scénario imaginé"
 
 
@@ -90,6 +91,9 @@ class Achievement(AchievementContent):
     id = models.SlugField(primary_key=True, max_length=30)
     domain = models.ForeignKey(Domain, on_delete=models.PROTECT, related_name="achievements")
     room = models.ForeignKey(Room, on_delete=models.PROTECT, related_name="achievements")
+    # Illustration served by the website (path like "/images/achievements/ach-001.webp"); empty = placeholder.
+    image = models.CharField(max_length=200, blank=True)
+    image_alt = models.CharField(max_length=300, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -263,3 +267,18 @@ class EvidenceContribution(Moderated):
 
     def __str__(self):
         return f"[{self.status}] {self.kind} {self.achievement_id}.{self.field}"
+
+
+class MuseumInfo(models.Model):
+    """The museum's presentation (name, intro story, disclaimer): one row, loaded with the dataset."""
+
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    data = models.JSONField(default=dict)
+
+    def __str__(self):
+        return self.data.get("name", "Musée 2046")
+
+    @classmethod
+    def current(cls) -> dict:
+        info = cls.objects.filter(pk=1).first()
+        return info.data if info else {}

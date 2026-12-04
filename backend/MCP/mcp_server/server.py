@@ -21,7 +21,9 @@ import hmac
 import json
 import logging
 import os
+import sys
 from typing import Annotated, Literal
+from urllib.parse import unquote_to_bytes
 
 from pydantic import Field
 
@@ -31,7 +33,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 
-from api_client import MuseumAPI, MuseumAPIError
+from api_client import DEV_TOKEN, MuseumAPI, MuseumAPIError
 from confirm import NO_DIALOG, Confirmation, can_ask, confirmed_write
 from schemas import (AchievementId, AchievementResult, ActivityResult, Audience, ComparisonResult, Difficulty,
                      DomainId, EvidenceInput, EvidenceResult, GraphResult, Level, ProposalResult, ProposedAchievement,
@@ -47,7 +49,7 @@ server = MCPServer(
     instructions=(
         "Musée 2046 looks back from 2046 on twenty years of achievements (2026-2046). Content is in French. "
         "Achievements belong to a domain (e.g. 'ai', 'space', 'health') and a room (e.g. 'room-health', "
-        "'room-cosmos'); search_achievements returns the valid ids in its facets.\n"
+        "'room-cosmos'); search_achievements lists every valid id in available_filters.\n"
         "Every achievement has a reality_status: 'existing' = real, sourced fact; 'in_development' = real ongoing "
         "research whose outcome is imagined; 'future_scenario' = fiction. Always tell the user which entries are "
         "imagined: they are neither facts nor predictions. Never present imagined content as real, and never invent "
@@ -83,15 +85,16 @@ async def search_achievements(
     year_from: Annotated[Year | None, Field(description="Earliest year (inclusive).")] = None,
     year_to: Annotated[Year | None, Field(description="Latest year (inclusive).")] = None,
     sort: Annotated[Literal["relevance", "year", "-year"], Field(description="relevance (default with a query), year, or -year (newest first).")] = "relevance",
-    page: Annotated[int, Field(ge=1, le=1000)] = 1,
-    page_size: Annotated[int, Field(ge=1, le=25)] = 10,
+    page: Annotated[int, Field(ge=1, le=1000, description="Page number, from 1.")] = 1,
+    page_size: Annotated[int, Field(ge=1, le=25, description="Results per page.")] = 10,
 ) -> SearchResult:
     """Search and filter the museum's achievements.
 
     Matches keywords in titles, tags, problems, descriptions, solutions, impacts and inspirations,
     ranked by relevance (title and tag matches first). Filters combine. Returns exhibition cards
-    with a snippet and the matched fields, plus facets (counts per domain, room, reality status
-    and year) that also list the valid ids. Use get_achievement for an achievement's full text.
+    with a snippet and the matched fields, facets (counts per domain, room, reality status and
+    year among the results) and available_filters (every valid id). Use get_achievement for an
+    achievement's full text.
     """
     data = await _call(api.search(q=query, tags=tags, domain=domains, room=rooms, reality_status=reality_statuses,
                                   year_from=year_from, year_to=year_to, sort=sort, page=page, page_size=page_size))
@@ -130,12 +133,14 @@ async def compare_achievements(
 async def create_personalized_visit(
     available_minutes: Annotated[int, Field(ge=10, le=480, description="Time the visitor has, in minutes.")],
     interests: Annotated[list[Annotated[str, Field(min_length=2, max_length=60)]], Field(max_length=10, description="Topics in French, e.g. ['lune', 'robots', 'eau potable'].")] = [],  # noqa: B006
-    audience: Audience = "adults",
-    knowledge_level: Level = "beginner",
-    preferred_domains: Annotated[list[DomainId], Field(max_length=15)] = [],  # noqa: B006
+    audience: Annotated[Audience, Field(description="Who visits: adapts the time spent per stop.")] = "adults",
+    knowledge_level: Annotated[Level, Field(description="Visitor's level: experts spend longer per stop.")] = "beginner",
+    preferred_domains: Annotated[list[DomainId], Field(
+        max_length=15, description="Domain ids to favour, e.g. ['space', 'ocean'].")] = [],  # noqa: B006
     reality_statuses: Annotated[list[RealityStatus], Field(max_length=3, description="Only these statuses, e.g. ['existing'] for real facts only.")] = [],  # noqa: B006
     achievement_ids: Annotated[list[AchievementId], Field(max_length=20, description="Optional: exact achievements to include, instead of automatic selection.")] = [],  # noqa: B006
-    title: Annotated[str | None, Field(min_length=3, max_length=120)] = None,
+    title: Annotated[str | None, Field(
+        min_length=3, max_length=120, description="Visit name; generated from the preferences if omitted.")] = None,
 ) -> VisitResult:
     """Create and save a personalized museum itinerary.
 
@@ -144,7 +149,8 @@ async def create_personalized_visit(
     level and audience, plus 2 min per room change) and orders them along the rooms. Each stop says
     why it was chosen. Returns the saved visit with a shareable link and an edit_key: give both to
     the user (the key lets them edit the visit on the website). Interests nothing matched are listed
-    in unmatched_interests: tell the user.
+    in unmatched_interests, and requested achievement_ids that did not fit in skipped_achievements:
+    tell the user.
     """
     payload = {"available_minutes": available_minutes, "interests": interests, "audience": audience,
                "knowledge_level": knowledge_level, "preferred_domains": preferred_domains,
@@ -168,7 +174,7 @@ async def explore_connections(
     basis: Annotated[Literal["all", "explicit", "inferred"], Field(description="explicit: read from structured fields; inferred: derived from the texts.")] = "all",
     domains: Annotated[list[DomainId], Field(max_length=15, description="Only nodes in these domains (the center is always kept).")] = [],  # noqa: B006
     rooms: Annotated[list[RoomId], Field(max_length=10, description="Only nodes in these rooms.")] = [],  # noqa: B006
-    max_nodes: Annotated[int, Field(ge=2, le=100)] = 40,
+    max_nodes: Annotated[int, Field(ge=2, le=100, description="Graph size limit; the most connected nodes are kept.")] = 40,
 ) -> GraphResult:
     """Explore the museum's knowledge graph across scientific domains.
 
@@ -188,12 +194,14 @@ async def explore_connections(
 @server.tool(title="Create an educational activity", annotations=CREATE)
 async def create_educational_activity(
     title: text(3, 120, "Activity title."),
-    audience: Audience,
-    difficulty: Difficulty,
-    learning_objectives: Annotated[list[Annotated[str, Field(min_length=5, max_length=200)]], Field(min_length=1, max_length=6)],
+    audience: Annotated[Audience, Field(description="Target audience of the activity.")],
+    difficulty: Annotated[Difficulty, Field(description="Overall difficulty.")],
+    learning_objectives: Annotated[list[Annotated[str, Field(min_length=5, max_length=200)]], Field(
+        min_length=1, max_length=6, description="What learners should know afterwards, one sentence each.")],
     achievement_ids: Annotated[list[AchievementId], Field(min_length=1, max_length=10, description="Achievements the activity is about. Read them with get_achievement first.")],
-    questions: Annotated[list[QuestionInput], Field(min_length=1, max_length=30)],
-    description: Annotated[str, Field(max_length=1000)] = "",
+    questions: Annotated[list[QuestionInput], Field(
+        min_length=1, max_length=30, description="The questions, each grounded in one of achievement_ids.")],
+    description: Annotated[str, Field(max_length=1000, description="Optional introduction shown to learners.")] = "",
 ) -> ActivityResult:
     """Save a quiz grounded in museum achievements, written by you from their content.
 
@@ -340,15 +348,25 @@ async def contribute_evidence(
 
 # --- Entry point ------------------------------------------------------------------------------
 
-def _require_bearer(app, token: str):
-    """Minimal ASGI guard for the HTTP transport: every request needs 'Authorization: Bearer <token>'."""
-    expected = f"Bearer {token}".encode()
+def _require_token(app, token: str):
+    """ASGI guard for the HTTP transport. Every request needs the access token, either as
+    'Authorization: Bearer <token>' or, for clients that only accept a URL, as '?key=<token>'."""
+    expected = token.encode()
+
+    def given_token(scope) -> bytes:
+        header = dict(scope["headers"]).get(b"authorization", b"")
+        if header.startswith(b"Bearer "):
+            return header[7:].strip()
+        for pair in scope.get("query_string", b"").split(b"&"):
+            name, _, value = pair.partition(b"=")
+            if name == b"key":
+                return unquote_to_bytes(value)
+        return b""
 
     async def guarded(scope, receive, send):
         if scope["type"] == "http":
-            given = dict(scope["headers"]).get(b"authorization", b"")
-            if not hmac.compare_digest(given, expected):
-                body = json.dumps({"error": "Missing or invalid bearer token."}).encode()
+            if not hmac.compare_digest(given_token(scope), expected):
+                body = json.dumps({"error": "Missing or invalid access token."}).encode()
                 await send({"type": "http.response.start", "status": 401,
                             "headers": [(b"content-type", b"application/json"), (b"www-authenticate", b"Bearer")]})
                 await send({"type": "http.response.body", "body": body})
@@ -366,8 +384,8 @@ def main() -> None:
     parser.add_argument("--allowed-host", action="append", default=[], metavar="HOST",
                         help="HTTP only. Public hostname to accept besides localhost (e.g. a tunnel). Repeatable.")
     parser.add_argument("--auth-token", default=os.environ.get("MCP_HTTP_TOKEN"),
-                        help="HTTP only. Require 'Authorization: Bearer <token>' (env MCP_HTTP_TOKEN). "
-                             "Strongly recommended for any public deployment.")
+                        help="HTTP only. Access token clients must send, as 'Authorization: Bearer <token>' "
+                             "or '?key=<token>' (env MCP_HTTP_TOKEN). Required when the server is public.")
     args = parser.parse_args()
 
     # Logs go to stderr: in stdio mode, stdout is reserved for the MCP protocol.
@@ -380,6 +398,17 @@ def main() -> None:
 
     import uvicorn
 
+    public = bool(args.allowed_host) or args.host not in ("127.0.0.1", "localhost", "::1")
+    if public:
+        problems = []
+        if not args.auth_token or len(args.auth_token) < 24:
+            problems.append("--auth-token (or MCP_HTTP_TOKEN) with at least 24 characters")
+        if api.token in ("", DEV_TOKEN) or len(api.token) < 24:
+            problems.append("MUSEUM_API_TOKEN set to the same real secret as Django's")
+        if problems:
+            sys.exit("Refusing to serve publicly without: " + "; ".join(problems) + ".\n"
+                     "Generate secrets with: python -c \"import secrets; print(secrets.token_urlsafe(32))\"")
+
     hosts = ["127.0.0.1:*", "localhost:*", "[::1]:*", *args.allowed_host]
     security = TransportSecuritySettings(  # DNS rebinding protection
         allowed_hosts=hosts,
@@ -387,9 +416,7 @@ def main() -> None:
     )
     app = server.streamable_http_app(streamable_http_path="/mcp", transport_security=security)
     if args.auth_token:
-        app = _require_bearer(app, args.auth_token)
-    elif args.allowed_host:
-        logger.warning("Public host allowed without --auth-token: anyone with the URL can use the write tools.")
+        app = _require_token(app, args.auth_token)
     uvicorn.run(app, host=args.host, port=args.port, log_level="info")
 
 
