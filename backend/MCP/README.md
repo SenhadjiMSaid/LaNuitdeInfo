@@ -19,9 +19,14 @@ Assistant IA ──MCP (stdio | HTTP)──> mcp_server/server.py ──HTTPX─
 
 | | |
 |---|---|
-| Endpoint MCP | `https://<à compléter après déploiement>/mcp` |
+| Endpoint MCP | `https://<à compléter>.onrender.com/mcp` |
 | Jeton de test | communiqué avec le rendu (`?key=<jeton>` ou `Authorization: Bearer <jeton>`) |
-| Modération (admin) | `https://<à compléter>/admin/` |
+| API Django | `https://<à compléter>.onrender.com/api/mcp/` |
+| Modération (admin) | `https://<à compléter>.onrender.com/admin/` |
+
+Hébergé sur Render (HTTPS) : Django et le serveur MCP sur une seule adresse. La base est reconstruite
+depuis le catalogue JSON à chaque démarrage ; les visites et propositions créées en ligne sont donc
+remises à zéro lors d'un redéploiement.
 
 ## Lancer en local (5 minutes)
 
@@ -147,6 +152,26 @@ python MCP/mcp_server/server.py --transport http --allowed-host <nom-public>   #
 Puis exposez le port 8001 en HTTPS sur le port standard (tunnel ou proxy) et donnez
 `https://<nom-public>/mcp` aux clients.
 
+### Sur Render (une seule adresse)
+
+`deploy/asgi.py` sert tout sur un seul port : `/mcp` (serveur MCP, jeton exigé), `/static/`, et Django
+pour le reste. Le serveur MCP appelle toujours Django en HTTP, dans le même processus.
+
+Créez un **Web Service** depuis le dépôt GitHub, avec :
+
+| Réglage | Valeur |
+|---|---|
+| Runtime | Python 3 |
+| Build Command | `pip install -r backend/requirements.txt -r backend/MCP/requirements.txt` |
+| Start Command | `bash backend/MCP/deploy/render_start.sh` |
+| Health Check Path | `/api/mcp/exhibition/` |
+
+Variables : `PYTHON_VERSION=3.11.11`, `DJANGO_SECRET_KEY`, `MUSEUM_API_TOKEN`, `MCP_HTTP_TOKEN`,
+`MUSEUM_NUM_PROXIES=1`, et pour la modération `DJANGO_SUPERUSER_USERNAME` / `DJANGO_SUPERUSER_PASSWORD`.
+`DJANGO_ALLOWED_HOSTS` est déduit de `RENDER_EXTERNAL_HOSTNAME`. Le script applique les migrations
+et recharge le catalogue à chaque démarrage. Sur l'offre gratuite, le service s'endort après 15 min
+sans trafic : un ping toutes les 10 min (ex. cron-job.org sur `/api/mcp/exhibition/`) le garde éveillé.
+
 ## API REST (`/api/mcp/`)
 
 Erreurs : `{"error": "...", "fields": {...}}`. Les créations acceptent `?dry_run=1` (aperçu,
@@ -175,6 +200,7 @@ Liens vers le site : `MUSEUM_FRONTEND_ROUTES` dans `django_settings.py` (`/expo/
 | `museum_api/` | App Django : modèles, migrations, validation, services (recherche, graphe, visites, quiz, contributions), vues, admin, 44 tests |
 | `mcp_server/` | Serveur MCP (`server.py`), schémas typés, confirmation, client HTTPX, test de bout en bout `check_mcp.py` |
 | `data/museum_database.json` | Jeu de données d'origine, lu seulement. `data/mcp.sqlite3` est la base (non versionnée) |
+| `deploy/` | Hébergement sur une seule adresse : `asgi.py` (Django + MCP) et `render_start.sh` |
 | `MCP_test/` | Preuve de concept initiale, conservée à part |
 
 Tests : `python manage.py test MCP.museum_api --settings=MCP.django_settings`.
